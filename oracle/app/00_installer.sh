@@ -16,16 +16,30 @@
 #   10 est saute si le compte existe deja, 25 si logger est deja installe
 #   (le rejouer viderait le journal). Les autres sont idempotents.
 #
-# UNE EQUIPE : tous les scripts de sa plage, dans l'ordre des numeros,
-# avec le compte applicatif. Rien a modifier ici quand l'equipe ajoute
-# un script : il suffit de le numeroter dans sa plage.
+# UNE EQUIPE : chaque equipe a SON SCHEMA (compte sbdd, rjwj, bibli ou
+# accord). L'installeur :
+#   1. verifie que le cours est installe (logger dans app3gb) ;
+#   2. cree le compte de l'equipe s'il n'existe pas, et le relie a
+#      logger (16_equipe.sql, en SYSTEM) ;
+#   3. joue tous les scripts de sa plage, dans l'ordre des numeros,
+#      CONNECTE AVEC LE COMPTE DE L'EQUIPE ;
+#   4. accorde EXECUTE sur tous ses paquetages au compte applicatif,
+#      pour que l'API puisse les appeler (17_grants_api.sql).
+# Rien a modifier ici quand l'equipe ajoute un script : il suffit de le
+# numeroter dans sa plage. Le compte existant est conserve : les
+# scripts de l'equipe doivent donc pouvoir etre rejoues.
 #   SBDD 200-299   RJWJ 300-399   BIBLI 400-499   ACCORD 500-599
 #   A numero egal : .sql, puis .spc, puis .bdy.
-#   Exemple : 310_rjwj_client.sql, 320_rjwj_client_tapi.spc,
-#             320_rjwj_client_tapi.bdy, 330_test_rjwj_client_tapi.spc ...
+#   Exemple : 310_rjwj_schema.sql, 311_rjwj_donnees.sql,
+#             321_rjwj_album_tapi.spc, 321_rjwj_album_tapi.bdy,
+#             331_test_rjwj_album_tapi.spc ... 339_exec_tests_rjwj.sql
 #
 # Le DDL de chaque script defile a l'ecran. L'installation s'arrete au
 # premier script en erreur (ORA-, PLS-, SP2-, erreur de compilation).
+# Exception : un script dont le nom contient « exec_tests » est joue
+# sans arreter l'installation ; ses tests en echec sont signales a la fin.
+# Code de sortie : 0 = tout est OK, 1 = installation interrompue,
+# 2 = usage, 3 = installation complete mais tests en echec.
 # =====================================================================
 
 set -u
@@ -33,6 +47,8 @@ set -u
 # Doivent correspondre a 10_utilisateur.sql et au fichier .env
 APP_USER="app3gb"
 APP_PASSWORD="App3GB_2026"
+# Mot de passe commun aux comptes d'equipe (sbdd, rjwj, bibli, accord)
+EQUIPE_PASSWORD="Equipe3GB_2026"
 SYSTEM_PASSWORD="${ORACLE_PASSWORD:?ORACLE_PASSWORD absent du conteneur}"
 PDB="//localhost:1521/FREEPDB1"
 DOSSIER="/sql"
@@ -41,20 +57,23 @@ DOSSIER="/sql"
 # Outils
 # ---------------------------------------------------------------------
 
-# Execute un script et s'arrete s'il echoue. $1 = compte (system|app)
+# Execute un script et s'arrete s'il echoue.
+#   $1 = compte : system, app, ou le nom d'une equipe (sbdd, rjwj...)
+#   $2 = fichier ; les arguments suivants sont passes au script (&1, &2)
 jouer() {
     local compte="$1" fichier="$2" connexion sortie code
-    if [ "$compte" = "system" ]; then
-        connexion="system/${SYSTEM_PASSWORD}@${PDB}"
-    else
-        connexion="${APP_USER}/${APP_PASSWORD}@${PDB}"
-    fi
+    shift 2
+    case "$compte" in
+        system) connexion="system/${SYSTEM_PASSWORD}@${PDB}" ;;
+        app)    connexion="${APP_USER}/${APP_PASSWORD}@${PDB}" ;;
+        *)      connexion="${compte}/${EQUIPE_PASSWORD}@${PDB}" ;;
+    esac
     echo
     echo "=================================================================="
     echo "==> ${fichier}   (${compte})"
     echo "=================================================================="
     # < /dev/null : sqlplus se termine meme si le script n'a pas d'EXIT
-    sortie=$(sqlplus -s -L "$connexion" "@${DOSSIER}/${fichier}" < /dev/null 2>&1)
+    sortie=$(sqlplus -s -L "$connexion" "@${DOSSIER}/${fichier}" "$@" < /dev/null 2>&1)
     code=$?
     echo "$sortie"
     if [ $code -ne 0 ] || echo "$sortie" | grep -qE '(ORA|PLS|SP2)-[0-9]{4,5}|compilation errors'; then
@@ -62,6 +81,27 @@ jouer() {
         echo "*** ECHEC dans ${fichier} : lire le message ci-dessus."
         echo "*** Corriger le script, puis relancer la meme commande."
         exit 1
+    fi
+}
+
+# Execute un script de tests utPLSQL SANS arreter l'installation : un
+# test en echec est un resultat a corriger, pas une installation ratee.
+# Sinon, un seul test rouge empecherait les GRANT de l'equipe et, avec
+# « tout », l'installation des equipes suivantes.
+#   $1 = compte, $2 = fichier
+jouer_tests() {
+    local compte="$1" fichier="$2" sortie
+    echo
+    echo "=================================================================="
+    echo "==> ${fichier}   (${compte}, tests)"
+    echo "=================================================================="
+    sortie=$(sqlplus -s -L "${compte}/${EQUIPE_PASSWORD}@${PDB}" "@${DOSSIER}/${fichier}" < /dev/null 2>&1)
+    echo "$sortie"
+    if ! echo "$sortie" | grep -qE '[0-9]+ tests?, 0 failed, 0 errored'; then
+        echo
+        echo "*** ATTENTION : tests en echec (ou non executes) dans ${fichier}."
+        echo "*** L'installation continue."
+        TESTS_EN_ECHEC="${TESTS_EN_ECHEC} ${fichier}"
     fi
 }
 
@@ -106,18 +146,36 @@ installer_cours() {
 }
 
 # ---------------------------------------------------------------------
-# Une equipe : tous les scripts de sa plage, tries par numero puis
-# par extension (.sql, .spc, .bdy)
+# Une equipe : son compte, puis tous les scripts de sa plage, tries par
+# numero puis par extension (.sql, .spc, .bdy), puis les GRANT a l'API
 # ---------------------------------------------------------------------
 installer_equipe() {
-    local nom="$1" debut="$2" fichier base numero rang trouve=0
+    local nom="$1" debut="$2" fichier base numero rang trouve=0 logger
+    local compte
+    compte=$(echo "$nom" | tr '[:upper:]' '[:lower:]')
     echo
     echo "##################################################################"
-    echo "## Equipe ${nom} : scripts ${debut} a $((debut + 99))"
+    echo "## Equipe ${nom} : schema ${compte}, scripts ${debut} a $((debut + 99))"
     echo "##################################################################"
+
+    # Les TAPI utilisent logger, installe avec le cours dans le compte applicatif
+    logger=$(valeur "system/${SYSTEM_PASSWORD}@${PDB}" \
+        "SELECT COUNT(*) FROM dba_objects WHERE owner = UPPER('${APP_USER}') AND object_name = 'LOGGER' AND object_type = 'PACKAGE BODY' AND status = 'VALID';")
+    if [ "$logger" != "1" ]; then
+        echo
+        echo "*** Le cours n'est pas installe (logger absent de ${APP_USER})."
+        echo "*** Lancer d'abord : docker compose exec oracle-db bash /sql/00_installer.sh"
+        exit 1
+    fi
+
+    jouer system 16_equipe.sql "$compte" "$EQUIPE_PASSWORD"
+
     while IFS= read -r fichier; do
         trouve=1
-        jouer app "$fichier"
+        case "$fichier" in
+            *exec_tests*) jouer_tests "$compte" "$fichier" ;;
+            *)            jouer "$compte" "$fichier" ;;
+        esac
     done < <(
         for chemin in "${DOSSIER}"/*; do
             base=$(basename "$chemin")
@@ -131,6 +189,8 @@ installer_equipe() {
     if [ $trouve -eq 0 ]; then
         echo "--- Aucun script dans la plage ${debut}-$((debut + 99))."
     fi
+
+    jouer "$compte" 17_grants_api.sql
 }
 
 equipe() {
@@ -145,6 +205,7 @@ equipe() {
 # ---------------------------------------------------------------------
 # Programme principal
 # ---------------------------------------------------------------------
+TESTS_EN_ECHEC=""
 cible=$(echo "${1:-cours}" | tr '[:upper:]' '[:lower:]')
 case "$cible" in
     cours)                  installer_cours ;;
@@ -156,6 +217,16 @@ case "$cible" in
         exit 2 ;;
 esac
 
+if [ -n "$TESTS_EN_ECHEC" ]; then
+    echo
+    echo "*** Tests en echec ou non executes :${TESTS_EN_ECHEC}"
+fi
 echo
 echo "Installation terminee (${cible}). Redemarrer l'API :"
 echo "    docker compose restart api"
+
+# Installation complete, mais des tests sont rouges : code 3, pour qu'un
+# script (ou un « && ») voie l'echec. 1 = installation interrompue.
+if [ -n "$TESTS_EN_ECHEC" ]; then
+    exit 3
+fi

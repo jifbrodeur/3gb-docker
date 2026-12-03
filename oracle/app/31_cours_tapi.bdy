@@ -9,6 +9,12 @@
 -- renvoyait 400 « Nom du cours requis » pour toute erreur ; il renvoie
 -- maintenant 500 « Erreur système », comme upd_cours et del_cours.
 --
+-- Correction de get_cours : OFFSET/FETCH s'appliquaient APRES
+-- JSON_ARRAYAGG, donc a l'unique rangee agregee ; la pagination est
+-- maintenant faite dans une sous-requete triee, avant l'agregat.
+-- Taille de page par defaut : 25 (p_limite et p_taille). L'API REST ne
+-- transmet pas la pagination : GET /api/cours retourne au plus 25 cours.
+--
 -- Execute connecte AVEC LE COMPTE APPLICATIF :
 --   docker compose exec oracle-db sqlplus "app3gb/<APP_USER_PASSWORD>@//localhost:1521/FREEPDB1" "@/sql/31_cours_tapi.bdy"
 -- =====================================================================
@@ -420,9 +426,9 @@ CREATE OR REPLACE PACKAGE BODY cours_tapi AS
     */
     FUNCTION get_cours (
         p_id_cours  IN cours.id_cours%type,
-        p_limite    IN NUMBER DEFAULT 5,
+        p_limite    IN NUMBER DEFAULT 25,
         p_debut     IN NUMBER DEFAULT 0,
-        p_taille    IN NUMBER DEFAULT 4
+        p_taille    IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2 IS
         l_scope         logger_logs.scope%type := gc_scope_prefix || 'get_cours';
         l_params        logger.tab_param;
@@ -434,7 +440,12 @@ CREATE OR REPLACE PACKAGE BODY cours_tapi AS
     BEGIN
         logger.append_param(l_params, 'p_id_cours: ', p_id_cours);
         logger.log('>>>DÉBUT de la procédure', l_scope, NULL, l_params);
-        -- Requête pour récupérer les cours au format JSON:API
+        -- Requête pour récupérer les cours au format JSON:API.
+        -- La pagination (OFFSET/FETCH) est faite dans la sous-requête,
+        -- AVANT l'agrégat : JSON_ARRAYAGG sans GROUP BY produit une seule
+        -- rangée, et un FETCH placé après lui ne limiterait que cette
+        -- rangée (tous les cours sortaient, et p_debut > 0 donnait 500).
+        -- ORDER BY rend la pagination déterministe.
         SELECT JSON_ARRAYAGG(
             JSON_OBJECT(
                 'type'  VALUE 'cours',
@@ -445,12 +456,17 @@ CREATE OR REPLACE PACKAGE BODY cours_tapi AS
                     'credit'           VALUE credit
                 )
             )
+            ORDER BY id_cours
         ) INTO l_json_cours
-        FROM cours
-        WHERE id_cours=coalesce(p_id_cours, id_cours)
-        OFFSET p_debut ROWS FETCH NEXT 
-            CASE WHEN p_limite > 0 THEN LEAST(p_limite, p_taille) ELSE p_taille END 
-        ROWS ONLY;
+        FROM (
+            SELECT id_cours, nom_cours, description_cours, credit
+              FROM cours
+             WHERE id_cours = coalesce(p_id_cours, id_cours)
+             ORDER BY id_cours
+            OFFSET p_debut ROWS FETCH NEXT
+                CASE WHEN p_limite > 0 THEN LEAST(p_limite, p_taille) ELSE p_taille END
+            ROWS ONLY
+        );
         
         IF l_json_cours IS NULL THEN
             RAISE ex_aucun_cours;

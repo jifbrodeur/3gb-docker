@@ -6,6 +6,11 @@
 // fonction retourne un VARCHAR2 au format JSON:API). Ni l'une ni
 // l'autre n'existent encore dans la base.
 //
+// EQUIPES : votre TAPI est dans le schema de votre equipe. Qualifiez
+// chaque appel par ce schema, par exemple :
+//   BEGIN :reto := bibli.membre_tapi.get_membre(:id_membre); END;
+// Les noms de liaison (:marque) sont libres : l'appel est positionnel.
+//
 // Comme models/cours.mjs, ce fichier ne connait PAS HTTP.
 // =====================================================================
 

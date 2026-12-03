@@ -18,6 +18,10 @@ import cors from "cors";
 import logger from "./lib/logger.mjs"; // copie de serveur-APIv4
 import { initPool, query, closePool, oracledb } from "./lib/db.js";
 import coursRouter from "./routes/cours.mjs";
+import sbddRouter from "./routes/sbdd.mjs";
+import rjwjRouter from "./routes/rjwj.mjs";
+import bibliRouter from "./routes/bibli.mjs";
+import accordRouter from "./routes/accord.mjs";
 import { ErreurApi, documentErreur } from "./lib/erreurs.mjs";
 
 const app = express();
@@ -37,6 +41,15 @@ app.use((req, res, next) => {
 // Cours : routeur et controleur (routes/cours.mjs, controllers/cours.mjs)
 // ---------------------------------------------------------------------
 app.use("/api/cours", coursRouter);
+
+// ---------------------------------------------------------------------
+// Equipes : un routeur par equipe, deja branche. Les equipes ajoutent
+// leurs entites dans routes/<eq>.mjs et ne modifient pas ce fichier.
+// ---------------------------------------------------------------------
+app.use("/api/sbdd", sbddRouter);
+app.use("/api/rjwj", rjwjRouter);
+app.use("/api/bibli", bibliRouter);
+app.use("/api/accord", accordRouter);
 
 // ---------------------------------------------------------------------
 // Sante : confirme que l'API vit ET qu'elle parle a Oracle

@@ -39,9 +39,9 @@ CREATE OR REPLACE PACKAGE cours_tapi IS
 -- select    
     FUNCTION get_cours (
         p_id_cours IN cours.id_cours%type,
-        p_limite IN NUMBER DEFAULT 5,
+        p_limite IN NUMBER DEFAULT 25,
         p_debut IN NUMBER DEFAULT 0,
-        p_taille IN NUMBER DEFAULT 4
+        p_taille IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2;
 END cours_tapi;
 /
