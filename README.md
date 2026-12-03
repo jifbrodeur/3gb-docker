@@ -704,9 +704,41 @@ git clone https://github.com/<compte>/3gb-docker.git
 puis `git pull` dans chaque clone. Comme l'équipe ne touche qu'à ses propres fichiers
 et à deux lignes de `server.js`, la synchronisation se fait sans conflit.
 
-**Correction.** L'enseignant ajoute chaque fork comme remote, fusionne les quatre
-dans une branche et lance `00_installer.sh tout`, qui joue le cours puis les quatre
-plages.
+**Remettre le travail : l'étiquette `remise-l14`.** Ce qui est corrigé, c'est le
+commit qui porte l'étiquette, pas l'état de `main` au moment de la correction. Une
+fois tout poussé sur `main`, **un seul** membre de l'équipe crée l'étiquette et la
+pousse :
+
+```bash
+git pull
+git tag remise-l14
+git push origin remise-l14
+```
+
+Vérifiez sur GitHub : l'étiquette apparaît dans **Tags**, sur la page du fork. Pour
+corriger la remise avant l'échéance, déplacez l'étiquette sur le dernier commit
+(`-f` remplace l'ancienne) :
+
+```bash
+git tag -f remise-l14
+git push -f origin remise-l14
+```
+
+Remettez ensuite l'adresse du fork. Les commits poussés après l'étiquette ne sont pas
+corrigés.
+
+**Correction (enseignant).** Toutes les équipes utilisent le même nom d'étiquette :
+chaque fork est donc ajouté **sans ses étiquettes** (`--no-tags`), et la remise est
+copiée sous un nom propre à l'équipe :
+
+```bash
+git remote add --no-tags sbdd https://github.com/<compte>/3gb-docker.git
+git fetch sbdd refs/tags/remise-l14:refs/tags/sbdd-remise-l14
+git checkout -b correction-sbdd sbdd-remise-l14
+```
+
+Une fois les quatre remises récupérées, l'enseignant les fusionne dans une branche
+et lance `00_installer.sh tout`, qui joue le cours puis les quatre plages.
 
 ---
 
