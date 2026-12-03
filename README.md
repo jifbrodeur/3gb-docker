@@ -837,10 +837,30 @@ Chacun clone ensuite **le fork**, pas le dépôt du cours :
 git clone https://github.com/<compte>/3gb-docker.git
 ```
 
+**Le fichier de l'équipe : `EQUIPE.md`.** La répartition (qui est le membre `k`, son
+entité, qui teste sa TAPI) va dans un fichier `EQUIPE.md` à la racine du fork. Ne
+modifiez **pas** ce `README.md` : il appartient au cours et change souvent ; le
+modifier provoquerait des conflits à chaque synchronisation.
+
 **Recevoir les mises à jour du cours.** Sur la page du fork, bouton **Sync fork**,
-puis `git pull` dans chaque clone. Comme l'équipe ne touche qu'à ses propres fichiers
-et `server.js` branche déjà le routeur de chaque équipe (`routes/<eq>.mjs`), la
-synchronisation se fait sans conflit : l'équipe ne modifie jamais `server.js`.
+puis **Update branch**, puis `git pull` dans chaque clone (des modifications non
+commitées bloquent le `pull` : `git commit`, ou `git stash` puis `git stash pop`).
+Comme l'équipe ne touche qu'à ses propres fichiers et `server.js` branche déjà le
+routeur de chaque équipe (`routes/<eq>.mjs`), la synchronisation se fait sans
+conflit : l'équipe ne modifie jamais `server.js` ni `README.md`.
+
+> **Si Sync fork propose « Discard N commits », ne cliquez jamais dessus** : il
+> efface les commits de l'équipe. Un même fichier a été modifié des deux côtés.
+> Choisissez **Open pull request** et résolvez le conflit dans la PR, ou en ligne de
+> commande :
+>
+> ```bash
+> git remote add upstream https://github.com/jifbrodeur/3gb-docker.git   # une seule fois
+> git fetch upstream
+> git switch main
+> git merge upstream/main     # résoudre les conflits, puis git add et git commit
+> git push
+> ```
 
 **Travailler par branches et pull requests.** Le fork est un dépôt GitHub comme un
 autre : chaque membre travaille dans une branche, ouvre une pull request (PR), un
