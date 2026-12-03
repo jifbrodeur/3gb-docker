@@ -758,6 +758,25 @@ l'installeur sans argument (le cours).
   `logger_logs` du schéma de l'équipe y mènent, et tous les journaux aboutissent
   dans `app3gb.logger_logs`.
 
+**Quand le compte d'équipe est-il créé ?** La **première fois** que l'équipe lance
+l'installeur avec son nom (`00_installer.sh bibli`). Ni `docker compose up` ni
+l'installation du cours ne le créent. Dans l'ordre, l'installeur :
+
+1. vérifie que le cours est installé (logger dans `app3gb`) ; sinon, il s'arrête
+   **avant** de créer le compte : sur une base neuve, lancez d'abord l'installeur
+   sans argument ;
+2. joue `16_equipe.sql` en SYSTEM : il crée le compte s'il n'existe pas
+   (`[3GB] Compte bibli cree.`, mot de passe `Equipe3GB_2026`), ou le **conserve avec
+   ses objets** (`Compte bibli existe deja`). Dans les deux cas, il redonne le rôle,
+   les droits sur logger et les synonymes : relancer l'installeur ne casse rien ;
+3. joue les scripts de la plage avec le compte de l'équipe ;
+4. joue `17_grants_api.sql` : `app3gb` reçoit le droit d'exécuter les paquetages.
+
+Le compte peut donc être créé **avant** d'avoir un seul script : l'installeur
+affiche « Aucun script dans la plage », et l'équipe peut déjà se connecter dans SQL
+Developer. Chaque poste a **sa propre base** : chaque membre lance l'installeur sur
+son poste. L'enseignant crée les quatre comptes d'un coup avec `00_installer.sh tout`.
+
 **Appeler une TAPI d'équipe depuis l'API.** L'API se connecte toujours avec
 `app3gb`. Dans le modèle JS, **qualifiez** le paquetage par le schéma de l'équipe :
 
