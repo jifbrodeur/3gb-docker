@@ -569,7 +569,8 @@ premier cours, pas pendant.
 ├── postman/
 │   └── cours.postman_collection.json  Tests REST de /api/cours (modèle pour les équipes)
 └── docs/
-    └── annexe-docker-run.md    Les mêmes conteneurs, sans Compose
+    ├── annexe-docker-run.md    Les mêmes conteneurs, sans Compose
+    └── enonce-l14.md           Énoncé de l'exercice de la leçon 14
 ```
 
 ### Le code de l'API : routes, contrôleurs, modèles
@@ -656,6 +657,9 @@ L'exemple suit l'équipe Bibli et son entité `livres` (schéma `bibli`, préfix
    ```
 
 ### Travail d'équipe : un fork, une plage, un schéma
+
+> **Exercice de la leçon 14** : l'énoncé complet (migration du Livrable 3, API REST,
+> collection Postman, remise) est dans [`docs/enonce-l14.md`](docs/enonce-l14.md).
 
 Chaque équipe travaille dans **son fork** de ce dépôt. Pour que l'enseignant puisse
 installer les quatre équipes dans la même base et la même API, chaque équipe a sa
