@@ -392,6 +392,40 @@ conteneur : tout ce qui compte est dans un fichier `.sql` versionné.
 
 ## 8. Dépannage
 
+**`The "ORACLE_PASSWORD" variable is not set` (ou `ORACLE_PASSWORD not set`)**
+Le fichier `.env` n'existe pas : il n'est jamais versionné, donc un clone ou un fork
+neuf ne l'a pas (étape 2 de la section 3). Depuis la mise à jour du 3 décembre 2026,
+`docker-compose.yml` prend les valeurs de `.env.example` par défaut : faites
+**Sync fork**, puis `git pull`. Créez quand même le `.env` pour pouvoir changer un
+port. Si Oracle a déjà été démarré sans mot de passe, recréez-le (la base est vide,
+rien n'est perdu) :
+
+```bash
+cp .env.example .env        # Windows : copy .env.example .env
+docker compose down -v
+docker compose up -d --build
+```
+
+Puis l'étape 4 (installeur).
+
+**`localhost:8080` ne répond pas, mais `127.0.0.1:8080` fonctionne**
+Les ports sont publiés sur `127.0.0.1` seulement (IPv4), pour rester invisibles du
+réseau du collège. Sur ce poste, `localhost` est résolu d'abord en `::1` (IPv6), et le
+navigateur ne se rabat pas sur `127.0.0.1`. Deux causes possibles, sur Mac :
+
+```bash
+lsof -nP -iTCP:8080 -sTCP:LISTEN
+grep localhost /etc/hosts
+```
+
+- `lsof` montre un autre programme que Docker : il occupe `[::1]:8080`. Fermez-le, ou
+  mettez `WEB_PORT=8081` dans `.env`, puis `docker compose up -d`.
+- `/etc/hosts` n'a plus la ligne `127.0.0.1	localhost` : rajoutez-la
+  (`sudo nano /etc/hosts`).
+
+En attendant, utilisez `http://127.0.0.1:8080`, et `http://127.0.0.1:3010` dans
+Postman et Newman (`--env-var baseUrl=http://127.0.0.1:3010`).
+
 **`port is already allocated` / `bind: address already in use`**
 Un autre programme occupe 1521, 3010 ou 8080 sur votre poste. Changez la valeur dans `.env`
 (`WEB_PORT=8081`, par exemple) puis `docker compose up -d`. Pour trouver le coupable :
