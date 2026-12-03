@@ -768,6 +768,48 @@ l'installeur sans argument (le cours).
 La TAPI s'exécute avec les droits de son propriétaire, l'équipe : `app3gb` n'a
 besoin que du droit `EXECUTE` sur le paquetage, que l'installeur accorde.
 
+**Marche à suivre : de la base à l'API.** Exemple : équipe Bibli, entité `membre`.
+
+1. **Peupler la base.** Les scripts sont dans `oracle/app/`, numérotés dans la plage
+   (voir l'arborescence plus haut). Une seule commande joue tout, dans le schéma de
+   l'équipe : tables, données de départ, TAPI, tests, puis droits pour l'API.
+
+   ```bash
+   docker compose exec oracle-db bash /sql/00_installer.sh bibli
+   ```
+
+   `ECHEC` : corrigez le script nommé, puis relancez **la même commande**. Ne rejouez
+   jamais un script seul : rejouer `N10` vide les tables et invalide les TAPI. Code 3
+   à la fin : des tests utPLSQL sont rouges (lisez la sortie de `N39`).
+2. **Adapter la TAPI du Livrable 3** (énoncé, étape 3) : retirer le bloc de
+   vérification de logger copié de `31_cours_tapi.bdy` ; déclarer
+   `gc_scope_prefix VARCHAR2(261) := lower($$plsql_unit_owner || '.' || $$plsql_unit) || '.';` ;
+   paginer dans une sous-requête, avec 25 par défaut pour `p_limite` et `p_taille`
+   (modèle : `get_cours`). Dans les données de départ, écrire les dates
+   `DATE '2026-11-05'`.
+3. **Vérifier dans SQL Developer**, avant d'écrire une ligne de JS :
+
+   ```sql
+   -- connecté avec bibli / Equipe3GB_2026
+   SELECT membre_tapi.get_membre(NULL) FROM dual;
+   -- connecté avec app3gb, comme l'API
+   SELECT bibli.membre_tapi.get_membre(NULL) FROM dual;
+   ```
+
+   Si le deuxième appel fonctionne, l'API pourra appeler la TAPI.
+4. **Modèle, contrôleur, routeur** : suivez « Ajouter une entité à partir du gabarit
+   `voitures` » ci-dessus, avec `docker compose watch` ouvert. En résumé :
+   copier les trois fichiers `voitures.mjs` en `bibli_membres.mjs` ; dans le modèle,
+   qualifier la TAPI (`bibli.membre_tapi…`) et aligner chaque `:x` avec une clé `x`
+   des liaisons ; dans le contrôleur, ne pas toucher à `codeHttp()` ni à
+   `repondre()` ; brancher la route dans `routes/bibli.mjs`, jamais dans `server.js`.
+5. **Tester** : `docker compose logs -f api` affiche `API sur le port 3010`, puis
+   `curl.exe -i http://localhost:3010/api/bibli/membres` répond 200.
+
+Pas besoin de redémarrer l'API : `watch` synchronise les fichiers et Node redémarre
+seul. Après l'ajout d'une **nouvelle** TAPI, relancez seulement l'installeur : c'est
+lui qui accorde à `app3gb` le droit de l'exécuter (sinon `500` et `PLS-00201`).
+
 **Créer le fork.** Un membre de l'équipe clique sur **Fork** sur la page GitHub du
 dépôt et ajoute les trois autres comme collaborateurs (Settings → Collaborators).
 Chacun clone ensuite **le fork**, pas le dépôt du cours :
@@ -780,6 +822,43 @@ git clone https://github.com/<compte>/3gb-docker.git
 puis `git pull` dans chaque clone. Comme l'équipe ne touche qu'à ses propres fichiers
 et `server.js` branche déjà le routeur de chaque équipe (`routes/<eq>.mjs`), la
 synchronisation se fait sans conflit : l'équipe ne modifie jamais `server.js`.
+
+**Travailler par branches et pull requests.** Le fork est un dépôt GitHub comme un
+autre : chaque membre travaille dans une branche, ouvre une pull request (PR), un
+coéquipier la relit (idéalement le testeur de cette TAPI), puis on la fusionne.
+
+> **Attention : dans un fork, la PR vise par défaut le dépôt du cours.** Sur GitHub,
+> dans « Open a pull request », changez **base repository** pour le fork de votre
+> équipe (branche `main`). Avec `gh`, indiquez le fork une fois par clone :
+> `gh repo set-default <compte>/<fork>`. Une PR ouverte par erreur sur le dépôt du
+> cours sera fermée sans être fusionnée.
+
+```bash
+git switch main
+git pull                                  # partir du main à jour de l'équipe
+git switch -c membre-tapi                 # une branche par tâche
+git add oracle/app/421_bibli_membre_tapi.spc oracle/app/421_bibli_membre_tapi.bdy
+git commit -m "TAPI membre"
+git push -u origin membre-tapi            # origin = le fork de l'équipe
+gh pr create --fill                       # ou sur GitHub, base = le fork
+```
+
+Après la fusion : `git switch main`, puis `git pull`. Pour intégrer une mise à jour
+du cours dans une branche en cours : **Sync fork**, `git switch main`, `git pull`,
+puis `git switch membre-tapi` et `git merge main`.
+
+Chaque membre a ses propres fichiers (`N2k`, `N3k`, `<eq>_<entites>.mjs`) : les
+conflits restent rares. Trois fichiers sont partagés par l'équipe :
+
+- `routes/<eq>.mjs` : chacun y ajoute deux lignes ; en cas de conflit, gardez les
+  deux blocs ;
+- `N10_<eq>_schema.sql` et `N11_<eq>_donnees.sql` : confiez-les à un seul membre, ou
+  modifiez-les dans une seule PR à la fois ;
+- `postman/<eq>.postman_collection.json` : un export JSON se fusionne mal ; une
+  seule personne l'exporte à la fois.
+
+L'étiquette `remise-l14` se pose sur `main`, **après** la fusion de toutes les PR :
+une branche non fusionnée n'est pas corrigée.
 
 **Tester l'API REST : une collection Postman.** L'équipe versionne sa collection dans
 `postman/<eq>.postman_collection.json`, sur le modèle de
