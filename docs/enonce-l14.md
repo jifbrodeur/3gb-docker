@@ -43,7 +43,16 @@ Vérifie que ton environnement est complet :
 - utPLSQL est installé : `41_exec_tests_cours_tapi.sql` affiche `8 tests, 0 failed`. Sinon : README, « Installer utPLSQL ».
 - Le compte de ton équipe existe : lance une première fois `docker compose exec oracle-db bash /sql/00_installer.sh <eq>`. Il affiche « Compte \<eq> cree » et « Aucun script dans la plage ». Dans SQL Developer, connecte-toi avec l'utilisateur `<eq>`, le mot de passe `Equipe3GB_2026`, l'hôte `localhost`, le port `1521` et le service `FREEPDB1`.
 
-Puis, en équipe, notez dans le README du fork qui est le membre `k`, son entité et qui teste sa TAPI (le même duo qu'au Livrable 3) :
+**Quand ton compte d'équipe est-il créé ?** La première fois que tu lances l'installeur avec le nom de ton équipe. Ni `docker compose up` ni l'installation du cours ne le créent. L'installeur :
+
+1. vérifie que le cours est installé (logger dans `app3gb`) ; sinon, il s'arrête **avant** de créer le compte : lance d'abord l'installeur sans argument ;
+2. crée le compte s'il n'existe pas, ou le **conserve avec ses objets** (« Compte \<eq> existe deja ») : le relancer ne casse rien ;
+3. joue les scripts de ta plage avec le compte de ton équipe ;
+4. donne à l'API (`app3gb`) le droit d'exécuter tes paquetages.
+
+Chaque poste a **sa propre base** : chaque membre de l'équipe lance l'installeur sur son poste pour y créer le compte.
+
+Puis, en équipe, créez le fichier `EQUIPE.md` à la racine du fork et notez-y qui est le membre `k`, son entité et qui teste sa TAPI (le même duo qu'au Livrable 3). **Ne modifiez pas le `README.md`** : il appartient au cours, et le modifier provoquerait des conflits à chaque **Sync fork**.
 
 | k | Membre | Entité | Testeur de sa TAPI |
 | --- | --- | --- | --- |
@@ -241,7 +250,7 @@ La remise est l'étiquette `remise-l14` posée sur le fork de l'équipe : c'est 
 - `oracle/app/N39_exec_tests_<eq>.sql` ;
 - pour chaque entité : `backend/src/models/`, `controllers/` et `routes/<eq>_<entites>.mjs`, et ses deux lignes dans `routes/<eq>.mjs` ;
 - `postman/<eq>.postman_collection.json` ;
-- le tableau de répartition dans le README du fork ;
+- `EQUIPE.md`, avec le tableau de répartition ;
 - trois preuves d'exécution, produites juste après une installation de l'équipe, dans un dossier `remise/` à la racine du fork (crée-le d'abord : `mkdir remise`) :
 
 ```bash
@@ -273,6 +282,8 @@ Remets enfin l'adresse du fork. Les commits poussés après l'étiquette ne sont
 
 | Symptôme | Cause | Correctif |
 | --- | --- | --- |
+| L'installeur s'arrête tout de suite : « Le cours n'est pas installé », et ton compte n'est pas créé | Base neuve : logger n'est pas encore dans `app3gb` | Lance d'abord `00_installer.sh` sans argument, puis `00_installer.sh <eq>` |
+| **Sync fork** propose « Discard N commits » | Un même fichier a été modifié dans le fork et dans le dépôt du cours (souvent le `README.md`) | Ne clique **jamais** sur Discard : il efface vos commits. Choisis **Open pull request** et résous le conflit, ou `git merge upstream/main` (README, « Recevoir les mises à jour du cours ») |
 | L'installeur s'arrête sur ton `.bdy` : « Paquetage LOGGER absent » | Bloc de vérification copié de `31_cours_tapi.bdy` : il cherche `LOGGER` dans `user_objects`, où tu n'as qu'un synonyme | Retire ce bloc ; l'installeur vérifie déjà logger |
 | ORA-01861 dans `N11` | Date écrite en texte (`'2026-11-05'`) | `DATE '2026-11-05'` |
 | ORA-00001 au premier POST ou au premier `ins_` | La séquence ou l'identity démarre sous tes id fixes | `START WITH` plus grand que tes id fixes |

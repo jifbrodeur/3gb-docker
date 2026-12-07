@@ -392,6 +392,40 @@ conteneur : tout ce qui compte est dans un fichier `.sql` versionné.
 
 ## 8. Dépannage
 
+**`The "ORACLE_PASSWORD" variable is not set` (ou `ORACLE_PASSWORD not set`)**
+Le fichier `.env` n'existe pas : il n'est jamais versionné, donc un clone ou un fork
+neuf ne l'a pas (étape 2 de la section 3). Depuis la mise à jour du 3 décembre 2026,
+`docker-compose.yml` prend les valeurs de `.env.example` par défaut : faites
+**Sync fork**, puis `git pull`. Créez quand même le `.env` pour pouvoir changer un
+port. Si Oracle a déjà été démarré sans mot de passe, recréez-le (la base est vide,
+rien n'est perdu) :
+
+```bash
+cp .env.example .env        # Windows : copy .env.example .env
+docker compose down -v
+docker compose up -d --build
+```
+
+Puis l'étape 4 (installeur).
+
+**`localhost:8080` ne répond pas, mais `127.0.0.1:8080` fonctionne**
+Les ports sont publiés sur `127.0.0.1` seulement (IPv4), pour rester invisibles du
+réseau du collège. Sur ce poste, `localhost` est résolu d'abord en `::1` (IPv6), et le
+navigateur ne se rabat pas sur `127.0.0.1`. Deux causes possibles, sur Mac :
+
+```bash
+lsof -nP -iTCP:8080 -sTCP:LISTEN
+grep localhost /etc/hosts
+```
+
+- `lsof` montre un autre programme que Docker : il occupe `[::1]:8080`. Fermez-le, ou
+  mettez `WEB_PORT=8081` dans `.env`, puis `docker compose up -d`.
+- `/etc/hosts` n'a plus la ligne `127.0.0.1	localhost` : rajoutez-la
+  (`sudo nano /etc/hosts`).
+
+En attendant, utilisez `http://127.0.0.1:8080`, et `http://127.0.0.1:3010` dans
+Postman et Newman (`--env-var baseUrl=http://127.0.0.1:3010`).
+
 **`port is already allocated` / `bind: address already in use`**
 Un autre programme occupe 1521, 3010 ou 8080 sur votre poste. Changez la valeur dans `.env`
 (`WEB_PORT=8081`, par exemple) puis `docker compose up -d`. Pour trouver le coupable :
@@ -724,6 +758,25 @@ l'installeur sans argument (le cours).
   `logger_logs` du schéma de l'équipe y mènent, et tous les journaux aboutissent
   dans `app3gb.logger_logs`.
 
+**Quand le compte d'équipe est-il créé ?** La **première fois** que l'équipe lance
+l'installeur avec son nom (`00_installer.sh bibli`). Ni `docker compose up` ni
+l'installation du cours ne le créent. Dans l'ordre, l'installeur :
+
+1. vérifie que le cours est installé (logger dans `app3gb`) ; sinon, il s'arrête
+   **avant** de créer le compte : sur une base neuve, lancez d'abord l'installeur
+   sans argument ;
+2. joue `16_equipe.sql` en SYSTEM : il crée le compte s'il n'existe pas
+   (`[3GB] Compte bibli cree.`, mot de passe `Equipe3GB_2026`), ou le **conserve avec
+   ses objets** (`Compte bibli existe deja`). Dans les deux cas, il redonne le rôle,
+   les droits sur logger et les synonymes : relancer l'installeur ne casse rien ;
+3. joue les scripts de la plage avec le compte de l'équipe ;
+4. joue `17_grants_api.sql` : `app3gb` reçoit le droit d'exécuter les paquetages.
+
+Le compte peut donc être créé **avant** d'avoir un seul script : l'installeur
+affiche « Aucun script dans la plage », et l'équipe peut déjà se connecter dans SQL
+Developer. Chaque poste a **sa propre base** : chaque membre lance l'installeur sur
+son poste. L'enseignant crée les quatre comptes d'un coup avec `00_installer.sh tout`.
+
 **Appeler une TAPI d'équipe depuis l'API.** L'API se connecte toujours avec
 `app3gb`. Dans le modèle JS, **qualifiez** le paquetage par le schéma de l'équipe :
 
@@ -734,6 +787,48 @@ l'installeur sans argument (le cours).
 La TAPI s'exécute avec les droits de son propriétaire, l'équipe : `app3gb` n'a
 besoin que du droit `EXECUTE` sur le paquetage, que l'installeur accorde.
 
+**Marche à suivre : de la base à l'API.** Exemple : équipe Bibli, entité `membre`.
+
+1. **Peupler la base.** Les scripts sont dans `oracle/app/`, numérotés dans la plage
+   (voir l'arborescence plus haut). Une seule commande joue tout, dans le schéma de
+   l'équipe : tables, données de départ, TAPI, tests, puis droits pour l'API.
+
+   ```bash
+   docker compose exec oracle-db bash /sql/00_installer.sh bibli
+   ```
+
+   `ECHEC` : corrigez le script nommé, puis relancez **la même commande**. Ne rejouez
+   jamais un script seul : rejouer `N10` vide les tables et invalide les TAPI. Code 3
+   à la fin : des tests utPLSQL sont rouges (lisez la sortie de `N39`).
+2. **Adapter la TAPI du Livrable 3** (énoncé, étape 3) : retirer le bloc de
+   vérification de logger copié de `31_cours_tapi.bdy` ; déclarer
+   `gc_scope_prefix VARCHAR2(261) := lower($$plsql_unit_owner || '.' || $$plsql_unit) || '.';` ;
+   paginer dans une sous-requête, avec 25 par défaut pour `p_limite` et `p_taille`
+   (modèle : `get_cours`). Dans les données de départ, écrire les dates
+   `DATE '2026-11-05'`.
+3. **Vérifier dans SQL Developer**, avant d'écrire une ligne de JS :
+
+   ```sql
+   -- connecté avec bibli / Equipe3GB_2026
+   SELECT membre_tapi.get_membre(NULL) FROM dual;
+   -- connecté avec app3gb, comme l'API
+   SELECT bibli.membre_tapi.get_membre(NULL) FROM dual;
+   ```
+
+   Si le deuxième appel fonctionne, l'API pourra appeler la TAPI.
+4. **Modèle, contrôleur, routeur** : suivez « Ajouter une entité à partir du gabarit
+   `voitures` » ci-dessus, avec `docker compose watch` ouvert. En résumé :
+   copier les trois fichiers `voitures.mjs` en `bibli_membres.mjs` ; dans le modèle,
+   qualifier la TAPI (`bibli.membre_tapi…`) et aligner chaque `:x` avec une clé `x`
+   des liaisons ; dans le contrôleur, ne pas toucher à `codeHttp()` ni à
+   `repondre()` ; brancher la route dans `routes/bibli.mjs`, jamais dans `server.js`.
+5. **Tester** : `docker compose logs -f api` affiche `API sur le port 3010`, puis
+   `curl.exe -i http://localhost:3010/api/bibli/membres` répond 200.
+
+Pas besoin de redémarrer l'API : `watch` synchronise les fichiers et Node redémarre
+seul. Après l'ajout d'une **nouvelle** TAPI, relancez seulement l'installeur : c'est
+lui qui accorde à `app3gb` le droit de l'exécuter (sinon `500` et `PLS-00201`).
+
 **Créer le fork.** Un membre de l'équipe clique sur **Fork** sur la page GitHub du
 dépôt et ajoute les trois autres comme collaborateurs (Settings → Collaborators).
 Chacun clone ensuite **le fork**, pas le dépôt du cours :
@@ -742,10 +837,67 @@ Chacun clone ensuite **le fork**, pas le dépôt du cours :
 git clone https://github.com/<compte>/3gb-docker.git
 ```
 
+**Le fichier de l'équipe : `EQUIPE.md`.** La répartition (qui est le membre `k`, son
+entité, qui teste sa TAPI) va dans un fichier `EQUIPE.md` à la racine du fork. Ne
+modifiez **pas** ce `README.md` : il appartient au cours et change souvent ; le
+modifier provoquerait des conflits à chaque synchronisation.
+
 **Recevoir les mises à jour du cours.** Sur la page du fork, bouton **Sync fork**,
-puis `git pull` dans chaque clone. Comme l'équipe ne touche qu'à ses propres fichiers
-et `server.js` branche déjà le routeur de chaque équipe (`routes/<eq>.mjs`), la
-synchronisation se fait sans conflit : l'équipe ne modifie jamais `server.js`.
+puis **Update branch**, puis `git pull` dans chaque clone (des modifications non
+commitées bloquent le `pull` : `git commit`, ou `git stash` puis `git stash pop`).
+Comme l'équipe ne touche qu'à ses propres fichiers et `server.js` branche déjà le
+routeur de chaque équipe (`routes/<eq>.mjs`), la synchronisation se fait sans
+conflit : l'équipe ne modifie jamais `server.js` ni `README.md`.
+
+> **Si Sync fork propose « Discard N commits », ne cliquez jamais dessus** : il
+> efface les commits de l'équipe. Un même fichier a été modifié des deux côtés.
+> Choisissez **Open pull request** et résolvez le conflit dans la PR, ou en ligne de
+> commande :
+>
+> ```bash
+> git remote add upstream https://github.com/jifbrodeur/3gb-docker.git   # une seule fois
+> git fetch upstream
+> git switch main
+> git merge upstream/main     # résoudre les conflits, puis git add et git commit
+> git push
+> ```
+
+**Travailler par branches et pull requests.** Le fork est un dépôt GitHub comme un
+autre : chaque membre travaille dans une branche, ouvre une pull request (PR), un
+coéquipier la relit (idéalement le testeur de cette TAPI), puis on la fusionne.
+
+> **Attention : dans un fork, la PR vise par défaut le dépôt du cours.** Sur GitHub,
+> dans « Open a pull request », changez **base repository** pour le fork de votre
+> équipe (branche `main`). Avec `gh`, indiquez le fork une fois par clone :
+> `gh repo set-default <compte>/<fork>`. Une PR ouverte par erreur sur le dépôt du
+> cours sera fermée sans être fusionnée.
+
+```bash
+git switch main
+git pull                                  # partir du main à jour de l'équipe
+git switch -c membre-tapi                 # une branche par tâche
+git add oracle/app/421_bibli_membre_tapi.spc oracle/app/421_bibli_membre_tapi.bdy
+git commit -m "TAPI membre"
+git push -u origin membre-tapi            # origin = le fork de l'équipe
+gh pr create --fill                       # ou sur GitHub, base = le fork
+```
+
+Après la fusion : `git switch main`, puis `git pull`. Pour intégrer une mise à jour
+du cours dans une branche en cours : **Sync fork**, `git switch main`, `git pull`,
+puis `git switch membre-tapi` et `git merge main`.
+
+Chaque membre a ses propres fichiers (`N2k`, `N3k`, `<eq>_<entites>.mjs`) : les
+conflits restent rares. Trois fichiers sont partagés par l'équipe :
+
+- `routes/<eq>.mjs` : chacun y ajoute deux lignes ; en cas de conflit, gardez les
+  deux blocs ;
+- `N10_<eq>_schema.sql` et `N11_<eq>_donnees.sql` : confiez-les à un seul membre, ou
+  modifiez-les dans une seule PR à la fois ;
+- `postman/<eq>.postman_collection.json` : un export JSON se fusionne mal ; une
+  seule personne l'exporte à la fois.
+
+L'étiquette `remise-l14` se pose sur `main`, **après** la fusion de toutes les PR :
+une branche non fusionnée n'est pas corrigée.
 
 **Tester l'API REST : une collection Postman.** L'équipe versionne sa collection dans
 `postman/<eq>.postman_collection.json`, sur le modèle de
