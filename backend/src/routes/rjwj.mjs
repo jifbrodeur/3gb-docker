@@ -14,9 +14,11 @@
 // =====================================================================
 
 import { Router } from "express";
+import utilisateurRouter from "./rjwj_utilisateur.mjs";
 
 const router = Router();
 
 // Entites de l'equipe : une ligne import + une ligne router.use() chacune
+router.use("/utilisateurs", utilisateurRouter);
 
 export default router;
