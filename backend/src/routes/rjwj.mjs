@@ -14,9 +14,11 @@
 // =====================================================================
 
 import { Router } from "express";
+import droitsRouter from "./rjwj_droits.mjs";
 
 const router = Router();
 
 // Entites de l'equipe : une ligne import + une ligne router.use() chacune
+router.use("/droits", droitsRouter);   // -> /api/rjwj/droits
 
 export default router;
