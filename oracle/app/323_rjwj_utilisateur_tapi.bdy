@@ -41,9 +41,12 @@ CREATE OR REPLACE PACKAGE BODY utilisateur_api AS
 
         l_params logger.tab_param;
         l_id_utilisateur utilisateurs.id_utilisateur%TYPE;
+        l_id_droit droit.id_droit%TYPE;
         l_reponse VARCHAR2(4000);
         l_error_code NUMBER;
         e_parametres_manquants EXCEPTION;
+        e_doublon EXCEPTION;
+        PRAGMA EXCEPTION_INIT(e_doublon, -1);
 
     BEGIN
         logger.append_param(l_params, 'p_nom: ', p_nom);
@@ -64,6 +67,18 @@ OR p_type_utilisateur IS NULL THEN
     RAISE e_parametres_manquants;
 END IF;
 
+SELECT id_droit
+INTO l_id_droit
+FROM droit
+WHERE nom_droit =
+    CASE
+        WHEN p_type_utilisateur = 'Régulier'
+            THEN 'Abonné Standard'
+        WHEN p_type_utilisateur = 'Personnel'
+            THEN 'Bibliothécaire'
+    END;
+
+logger.append_param(l_params, 'l_id_droit: ', l_id_droit);
     
 INSERT INTO utilisateurs (
     nom,
@@ -79,17 +94,7 @@ VALUES (
     p_courriel,
     p_adresse,
     p_type_utilisateur,
-    (
-    SELECT id_droit
-    FROM droit
-    WHERE nom_droit =
-        CASE
-            WHEN p_type_utilisateur = 'Régulier'
-                THEN 'Abonné Standard'
-            WHEN p_type_utilisateur = 'Personnel'
-                THEN 'Bibliothécaire'
-        END
-)
+    l_id_droit
 )
 RETURNING id_utilisateur INTO l_id_utilisateur;
 
@@ -140,6 +145,32 @@ RETURNING id_utilisateur INTO l_id_utilisateur;
                 'status' VALUE '400',
                 'title' VALUE 'Paramètres obligatoires manquants',
                 'detail' VALUE 'Tous les champs obligatoires doivent être remplis'
+            )
+        ),
+        'meta' VALUE JSON_OBJECT(
+            'timestamp' VALUE TO_CHAR(
+                SYSDATE,
+                'YYYY-MM-DD"T"HH24:MI:SS'
+            )
+        )
+    );
+
+    WHEN e_doublon THEN
+    ROLLBACK;
+
+    logger.log_error(
+        '>>>UTILISATEUR DUPLIQUE',
+        l_scope,
+        NULL,
+        l_params
+    );
+
+    RETURN JSON_OBJECT(
+        'errors' VALUE JSON_ARRAY(
+            JSON_OBJECT(
+                'status' VALUE '409',
+                'title' VALUE 'Utilisateur déjà existant',
+                'detail' VALUE 'Une valeur unique existe déjà'
             )
         ),
         'meta' VALUE JSON_OBJECT(
@@ -266,13 +297,13 @@ SET
             CASE
                 WHEN COALESCE(
                     p_type_utilisateur, r_utilisateur.type_utilisateur
-                ) = 'membre'
-                    THEN 'Régulier'
+                ) = 'Régulier'
+                    THEN 'Abonné Standard'
 
                 WHEN COALESCE(
                     p_type_utilisateur, r_utilisateur.type_utilisateur
-                ) = 'travailleur'
-                    THEN 'Personnel'
+                ) = 'Personnel'
+                    THEN 'Bibliothécaire'
             END
     )
 
