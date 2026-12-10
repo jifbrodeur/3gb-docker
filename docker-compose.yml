@@ -30,8 +30,9 @@ services:
     container_name: 3gb-oracle
     restart: unless-stopped
     environment:
-      # Mot de passe des comptes SYS et SYSTEM (obligatoire)
-      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      # Mot de passe des comptes SYS et SYSTEM. La valeur apres :- est
+      # celle de .env.example : un fork sans .env demarre quand meme.
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-Oracle3GB_2026}
     ports:
       # Publie pour SQL Developer / DBeaver sur le poste de l'etudiant.
       # 127.0.0.1 : accessible depuis CE poste seulement, pas depuis le
@@ -71,8 +72,8 @@ services:
       PORT: 3010
       # Vu du reseau Docker : le nom du service, PAS localhost.
       DB_CONNECT_STRING: oracle-db:1521/FREEPDB1
-      DB_USER: ${APP_USER}
-      DB_PASSWORD: ${APP_USER_PASSWORD}
+      DB_USER: ${APP_USER:-app3gb}
+      DB_PASSWORD: ${APP_USER_PASSWORD:-App3GB_2026}
     ports:
       # Publie pour que Postman / curl frappent l'API directement
       - "127.0.0.1:${API_PORT:-3010}:3010"
