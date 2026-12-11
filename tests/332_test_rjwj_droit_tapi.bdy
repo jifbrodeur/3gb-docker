@@ -1,4 +1,3 @@
-
 create or replace PACKAGE BODY droit_api_tests IS
 
     g_id_droit NUMBER := 0;
