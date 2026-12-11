@@ -4,7 +4,6 @@ create or replace PACKAGE droit_api_tests IS
    --%suite(droit_api_tests)
    --%suitepath(alltests)
    --%rollback(manual)
-   --%aftereach(ROLLBACK) 
 
    --%test(ins_droit : insertion d'un droit dans la table des droits)
     PROCEDURE ins_droit;
