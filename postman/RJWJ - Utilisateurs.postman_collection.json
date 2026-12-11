@@ -1,27 +1,27 @@
 {
   "info": {
-    "_postman_id": "08b355f1-5b07-4396-900d-59ff60842cc9",
-    "name": "RJWJ – API REST",
-    "description": "Tests de /api/cours, modele pour les collections d'equipe.\n\nOrdre : lancer la collection entiere (Run collection), dans l'ordre. POST valide enregistre l'id cree dans la variable idCree, utilisee par PUT et DELETE.\n\nbaseUrl vaut http://localhost:3010 (API directe). Pour nginx : newman run ... --env-var baseUrl=http://localhost:8080\n\nLa table COURS n'a pas de contrainte UNIQUE : cette collection n'a donc pas de cas 409. Vos collections doivent en avoir un (POST doublon).",
+    "_postman_id": "00cd4030-36f2-4eab-a27c-5b27e0c0e709",
+    "name": "RJWJ - Utilisateurs",
+    "description": "Tests de /api/cours, modele pour les collections d'equipe.\n\nOrdre : lancer la collection entiere (Run collection), dans l'ordre. POST valide enregistre l'id cree dans la variable idCree, utilisee par PUT et DELETE.\n\nbaseUrl vaut [http://localhost:3010](http://localhost:3010) (API directe). Pour nginx : newman run ... --env-var baseUrl=[http://localhost:8080](http://localhost:8080)\n\nLa table COURS n'a pas de contrainte UNIQUE : cette collection n'a donc pas de cas 409. Vos collections doivent en avoir un (POST doublon).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60320104",
-    "_collection_link": "https://go.postman.co/collection/60320104-08b355f1-5b07-4396-900d-59ff60842cc9?source=collection_link"
+    "_exporter_id": "60826549",
+    "_collection_link": "https://go.postman.co/collection/60826549-00cd4030-36f2-4eab-a27c-5b27e0c0e709?source=collection_link"
   },
   "item": [
     {
-      "name": "historique_inventaire",
+      "name": "utilisateurs",
       "item": [
         {
-          "name": "GET liste",
+          "name": "GET liste utilisateurs",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));",
-                  ""
+                  "pm.test(\"Status 200 - Liste utilisateurs\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
                 ]
               }
             }
@@ -30,29 +30,31 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire"
+                "utilisateurs",
+                ""
               ]
             }
           },
           "response": []
         },
         {
-          "name": "GET id existant",
+          "name": "GET id utilisateur",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
+                  "pm.test(\"Status 200 - Utilisateur par ID\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
                 ]
               }
             }
@@ -61,14 +63,16 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/1",
+              "raw": "http://localhost:3010/api/rjwj/utilisateurs/1",
+              "protocol": "http",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
+              "port": "3010",
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
+                "utilisateurs",
                 "1"
               ]
             }
@@ -83,8 +87,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                  "pm.test(\"Status 404 - Utilisateur inexistant\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
                 ]
               }
             }
@@ -93,14 +98,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/999999",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/999999",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
+                "utilisateurs",
                 "999999"
               ]
             }
@@ -115,8 +120,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
+                  "pm.test(\"Status 400 - ID invalide\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
                 ]
               }
             }
@@ -125,14 +131,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/abc",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/abc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
+                "utilisateurs",
                 "abc"
               ]
             }
@@ -140,38 +146,31 @@
           "response": []
         },
         {
-          "name": "POST valide",
+          "name": "POST créer utilisateur",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 201\", () => pm.response.to.have.status(201));",
-                  "",
-                  "const doc = pm.response.json();",
-                  "",
-                  "pm.test(\"data.id >= 1\", () => {",
-                  "    pm.expect(Number(doc.data.id)).to.be.at.least(1);",
+                  "pm.test(\"Status 201 - Création utilisateur\", () => {",
+                  "    pm.response.to.have.status(201);",
                   "});",
                   "",
-                  "// Enregistre l'id pour les requetes PUT et DELETE",
-                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
+                  "pm.collectionVariables.set(",
+                  "    \"createdUserId\",",
+                  "    pm.response.json().data.id",
+                  ");"
                 ]
               }
             }
           ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-11T10:32:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
+              "raw": "{\r\n    \"NOM\": \"Test\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -179,32 +178,29 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire"
+                "utilisateurs"
               ]
-            },
-            "description": "{{$timestamp}} rend la valeur unique a chaque execution : la collection peut etre rejouee. Pour le cas 409, envoyez plutot une valeur UNIQUE deja presente dans vos donnees de depart."
+            }
           },
           "response": []
         },
         {
-          "name": "POST invalide (NOT NULL absent)",
+          "name": "POST not null error",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
-                  "",
-                  "pm.test(\"errors[0].status = 400\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"400\");",
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
                   "});"
                 ]
               }
@@ -212,15 +208,10 @@
           ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
+              "raw": "{\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -228,33 +219,30 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire"
+                "utilisateurs",
+                ""
               ]
             }
           },
           "response": []
         },
         {
-          "name": "POST doublon",
+          "name": "POST duplicate error",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code HTTP 409\", () => {",
+                  "pm.test(\"Status code is 409\", function () {",
                   "    pm.response.to.have.status(409);",
-                  "});",
-                  "",
-                  "pm.test(\"Le statut de l'erreur est 409\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"409\");",
                   "});"
                 ]
               }
@@ -262,15 +250,10 @@
           ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:30:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
+              "raw": "{\r\n    \"NOM\": \"Test\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"jean.dupont@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -278,33 +261,30 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire"
+                "utilisateurs",
+                ""
               ]
             }
           },
           "response": []
         },
         {
-          "name": "PUT id cree",
+          "name": "PUT modifier utilisateur",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code HTTP 200\", () => {",
+                  "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"La modification a réussi\", () => {",
-                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
                   "});"
                 ]
               }
@@ -312,15 +292,10 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:45:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
+              "raw": "{\r\n    \"NOM\": \"TestModifie\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman-put-{{$guid}}@email.ca\",\r\n    \"ADRESSE\": \"456 Rue Modifie, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -328,15 +303,15 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
-                "{{idCree}}"
+                "utilisateurs",
+                "{{createdUserId}}"
               ]
             }
           },
@@ -350,17 +325,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code HTTP 404\", () => {",
+                  "pm.test(\"Status code is 404\", function () {",
                   "    pm.response.to.have.status(404);",
-                  "});",
-                  "",
-                  "pm.test(\"L'erreur indique un ID inexistant\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"404\");",
-                  "});",
-                  "",
-                  "pm.test(\"Action non trouvée\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].title)",
-                  "        .to.eql(\"Action non trouvée\");",
                   "});"
                 ]
               }
@@ -368,15 +334,10 @@
           ],
           "request": {
             "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:45:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
+              "raw": "{\r\n    \"NOM\": \"TestModifie\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman1796929676@email.ca\",\r\n    \"ADRESSE\": \"456 Rue Modifie, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -384,14 +345,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/999999",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/999999",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
+                "utilisateurs",
                 "999999"
               ]
             }
@@ -399,24 +360,15 @@
           "response": []
         },
         {
-          "name": "DELETE id cree",
+          "name": "DELETE id",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code HTTP 200\", () => {",
+                  "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"La suppression a réussi\", () => {",
-                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
-                  "});",
-                  "",
-                  "pm.test(\"L'identifiant supprimé correspond à idCree\", () => {",
-                  "    pm.expect(String(pm.response.json().data.id))",
-                  "        .to.eql(String(pm.collectionVariables.get(\"idCree\")));",
                   "});"
                 ]
               }
@@ -426,39 +378,30 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
-                "{{idCree}}"
+                "utilisateurs",
+                "{{createdUserId}}"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "DELETE du même id une 2e fois",
+          "name": "DELETE id 2eme fois",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Code HTTP 404\", () => {",
+                  "pm.test(\"Status code is 404\", function () {",
                   "    pm.response.to.have.status(404);",
-                  "});",
-                  "",
-                  "pm.test(\"L'erreur indique un ID inexistant\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"404\");",
-                  "});",
-                  "",
-                  "pm.test(\"Action non trouvée\", () => {",
-                  "    pm.expect(pm.response.json().errors[0].title)",
-                  "        .to.eql(\"Action non trouvée\");",
                   "});"
                 ]
               }
@@ -468,15 +411,15 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "historique_inventaire",
-                "{{idCree}}"
+                "utilisateurs",
+                "{{createdUserId}}"
               ]
             }
           },
@@ -508,11 +451,18 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3010"
+      "value": "http://localhost:3010",
+      "type": "string"
     },
     {
       "key": "idCree",
-      "value": ""
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdUserId",
+      "value": "",
+      "type": "string"
     }
   ]
 }

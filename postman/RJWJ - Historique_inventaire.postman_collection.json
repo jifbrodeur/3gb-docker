@@ -1,14 +1,15 @@
 {
   "info": {
-    "_postman_id": "3be1d8db-966b-430d-a603-5833dd7b940e",
-    "name": "RJWJ – API REST",
+    "_postman_id": "d3a89cd0-6177-41a5-88fd-240bd5218b60",
+    "name": "RJWJ - Historique_inventaire",
+    "description": "Tests de /api/cours, modele pour les collections d'equipe.\n\nOrdre : lancer la collection entiere (Run collection), dans l'ordre. POST valide enregistre l'id cree dans la variable idCree, utilisee par PUT et DELETE.\n\nbaseUrl vaut http://localhost:3010 (API directe). Pour nginx : newman run ... --env-var baseUrl=http://localhost:8080\n\nLa table COURS n'a pas de contrainte UNIQUE : cette collection n'a donc pas de cas 409. Vos collections doivent en avoir un (POST doublon).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60826549",
-    "_collection_link": "https://go.postman.co/collection/60826549-3be1d8db-966b-430d-a603-5833dd7b940e?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60826549-d3a89cd0-6177-41a5-88fd-240bd5218b60?source=collection_link"
   },
   "item": [
     {
-      "name": "Albums",
+      "name": "historique_inventaire",
       "item": [
         {
           "name": "GET liste",
@@ -16,15 +17,12 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));\r",
-                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));\r",
-                  "\r",
-                  ""
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));",
+                  ""
+                ]
               }
             }
           ],
@@ -32,14 +30,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums"
+                "historique_inventaire"
               ]
             }
           },
@@ -51,13 +49,11 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Statut 200 - Album existant\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
+                ]
               }
             }
           ],
@@ -65,14 +61,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/1",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "1"
               ]
             }
@@ -85,13 +81,11 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 404 - Album inexistant\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
               }
             }
           ],
@@ -99,14 +93,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/999999",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/999999",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "999999"
               ]
             }
@@ -119,13 +113,11 @@
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                ]
               }
             }
           ],
@@ -133,14 +125,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/abc",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/abc",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "abc"
               ]
             }
@@ -153,16 +145,19 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 201 - Album cree\", () => pm.response.to.have.status(201));",
-                  "const doc = pm.response.json();",
-                  "pm.test(\"data.id >= 1\", () => pm.expect(Number(doc.data.id)).to.be.at.least(1));",
-                  "// Les requetes suivantes (PUT, DELETE) utilisent cet id",
-                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code 201\", () => pm.response.to.have.status(201));",
+                  "",
+                  "const doc = pm.response.json();",
+                  "",
+                  "pm.test(\"data.id >= 1\", () => {",
+                  "    pm.expect(Number(doc.data.id)).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "// Enregistre l'id pour les requetes PUT et DELETE",
+                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
+                ]
               }
             }
           ],
@@ -176,7 +171,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"TITRE\": \"Nouvel Album Postman {{$timestamp}}\",\n    \"ARTISTE\": \"Postman (version cool)\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-11T10:32:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -184,14 +179,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums"
+                "historique_inventaire"
               ]
             },
             "description": "{{$timestamp}} rend la valeur unique a chaque execution : la collection peut etre rejouee. Pour le cas 409, envoyez plutot une valeur UNIQUE deja presente dans vos donnees de depart."
@@ -204,14 +199,14 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 400 - Champ obligatoire manquant\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));",
-                  "pm.test(\"errors[0].code = -1400\", () => pm.expect(pm.response.json().errors[0].code).to.eql(\"-20001\"));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "",
+                  "pm.test(\"errors[0].status = 400\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"400\");",
+                  "});"
+                ]
               }
             }
           ],
@@ -225,7 +220,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"ARTISTE\": \"Artiste Sans Titre\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "raw": "{\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -233,33 +228,35 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums"
+                "historique_inventaire"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "POST invalide (Doublon)",
+          "name": "POST doublon",
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 409 - Doublon\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"errors[0].status = 409\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"409\"));",
-                  "pm.test(\"errors[0].code = -1\", () => pm.expect(pm.response.json().errors[0].code).to.eql(\"-1\"));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code HTTP 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Le statut de l'erreur est 409\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"409\");",
+                  "});"
+                ]
               }
             }
           ],
@@ -273,7 +270,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"TITRE\": \"Abbey Road\",\n    \"ARTISTE\": \"The Beatles\",\n    \"ANNEE_SORTIE\": \"1969-09-26\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"Vinyle\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:30:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -281,14 +278,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums"
+                "historique_inventaire"
               ]
             }
           },
@@ -300,13 +297,16 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 200 - Album modifie\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"data.id = idCree\", () => pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get(\"idCree\"))));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La modification a réussi\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
+                  "});"
+                ]
               }
             }
           ],
@@ -320,7 +320,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"TITRE\": \"Album Postman {{$timestamp}} avec titre et statut modifie\",\n    \"ARTISTE\": \"Postman (version cool)\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"N\"\n}",
+              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:45:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -328,14 +328,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "{{idCree}}"
               ]
             }
@@ -348,13 +348,21 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 404 - Album inexistant\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"L'erreur indique un ID inexistant\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"404\");",
+                  "});",
+                  "",
+                  "pm.test(\"Action non trouvée\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].title)",
+                  "        .to.eql(\"Action non trouvée\");",
+                  "});"
+                ]
               }
             }
           ],
@@ -368,7 +376,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"TITRE\": \"Album qui existe pas\",\n    \"ARTISTE\": \"Casper le fantome\"\n}",
+              "raw": "{\n    \"DATE_AJOUT\": \"2026-12-10T18:45:00\",\n    \"ID_UTILISATEUR\": 2,\n    \"ID_ALBUM\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -376,14 +384,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/999999",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/999999",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "999999"
               ]
             }
@@ -396,13 +404,21 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 200 - Album supprime\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"meta.statusCode = 200\", () => pm.expect(Number(pm.response.json().meta.statusCode)).to.eql(200));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"La suppression a réussi\", () => {",
+                  "    pm.expect(pm.response.json().errors).to.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test(\"L'identifiant supprimé correspond à idCree\", () => {",
+                  "    pm.expect(String(pm.response.json().data.id))",
+                  "        .to.eql(String(pm.collectionVariables.get(\"idCree\")));",
+                  "});"
+                ]
               }
             }
           ],
@@ -410,14 +426,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "{{idCree}}"
               ]
             }
@@ -430,13 +446,21 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "pm.test(\"Code 404 - Album deja supprime\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"L'erreur indique un ID inexistant\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].status).to.eql(\"404\");",
+                  "});",
+                  "",
+                  "pm.test(\"Action non trouvée\", () => {",
+                  "    pm.expect(pm.response.json().errors[0].title)",
+                  "        .to.eql(\"Action non trouvée\");",
+                  "});"
+                ]
               }
             }
           ],
@@ -444,14 +468,14 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "raw": "{{baseUrl}}/api/rjwj/historique_inventaire/{{idCree}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "rjwj",
-                "albums",
+                "historique_inventaire",
                 "{{idCree}}"
               ]
             }
@@ -463,24 +487,20 @@
   ],
   "event": [
     {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
-    },
-    {
       "listen": "test",
       "script": {
         "type": "text/javascript",
-        "packages": {},
-        "requests": {},
         "exec": [
-          ""
+          "// Vérifie à chaque requête que la reponse est un document JSON:API",
+          "pm.test(\"Document JSON:API\", () => {",
+          "    const doc = pm.response.json();",
+          "    const succes = doc.data !== undefined && doc.meta !== undefined;",
+          "    const erreur = Array.isArray(doc.errors) && doc.errors.length > 0;",
+          "    pm.expect(succes || erreur, \"data + meta, ou errors[]\").to.be.true;",
+          "    if (erreur) {",
+          "        pm.expect(Number(doc.errors[0].status), \"errors[0].status = code HTTP\").to.eql(pm.response.code);",
+          "    }",
+          "});"
         ]
       }
     }
@@ -488,7 +508,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:3010"
     },
     {
       "key": "idCree",

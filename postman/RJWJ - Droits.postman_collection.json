@@ -1,9 +1,11 @@
 {
   "info": {
-    "_postman_id": "766fb742-eb43-42fb-89b5-fbfcf5ddbdde",
-    "name": "rjwj – API REST",
+    "_postman_id": "6f2547ac-b83f-4217-a659-6fb501419263",
+    "name": "RJWJ - Droits",
     "description": "Tests de /api/rjwj/droits (entité droit).\n\nOrdre : lancer la collection entière (Run collection), dans l'ordre. POST valide enregistre l'id créé dans la variable idCree, utilisée par PUT et DELETE.\n\nbaseUrl vaut http://localhost:3010 (API directe). Pour nginx : newman run ... --env-var baseUrl=http://localhost:8080",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60826549",
+    "_collection_link": "https://go.postman.co/collection/60826549-6f2547ac-b83f-4217-a659-6fb501419263?source=collection_link"
   },
   "item": [
     {
@@ -37,7 +39,8 @@
                 "droits"
               ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "GET id existant",
@@ -69,7 +72,8 @@
               ]
             },
             "description": "Le droit 1 (Abonné Standard) vient des données de départ (302)."
-          }
+          },
+          "response": []
         },
         {
           "name": "GET id inexistant",
@@ -101,7 +105,8 @@
               ]
             },
             "description": "Le 404 est produit par droit_api.get_droit (PL/SQL)."
-          }
+          },
+          "response": []
         },
         {
           "name": "GET id non entier",
@@ -133,7 +138,8 @@
               ]
             },
             "description": "Le 400 est produit par le contrôleur (idValide), avant tout appel à Oracle."
-          }
+          },
+          "response": []
         },
         {
           "name": "POST valide",
@@ -160,6 +166,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"NOM_DROIT\": \"Droit Postman {{$timestamp}}\",\n  \"DESCRIPTION\": \"Cree par la collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/rjwj/droits",
               "host": [
@@ -171,17 +186,9 @@
                 "droits"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"NOM_DROIT\": \"Droit Postman {{$timestamp}}\",\n  \"DESCRIPTION\": \"Cree par la collection\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "{{$timestamp}} rend NOM_DROIT unique à chaque exécution (contrainte UNIQUE): la collection peut être rejouée."
-          }
+          },
+          "response": []
         },
         {
           "name": "POST invalide (NOT NULL absent)",
@@ -205,6 +212,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Sans NOM_DROIT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/rjwj/droits",
               "host": [
@@ -216,17 +232,9 @@
                 "droits"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"DESCRIPTION\": \"Sans NOM_DROIT\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "NOM_DROIT est NOT NULL: droit_api.ins_droit retourne 400."
-          }
+          },
+          "response": []
         },
         {
           "name": "POST doublon (UNIQUE)",
@@ -250,6 +258,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"NOM_DROIT\": \"Super-Admin\",\n  \"DESCRIPTION\": \"Doublon\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/rjwj/droits",
               "host": [
@@ -261,17 +278,9 @@
                 "droits"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"NOM_DROIT\": \"Super-Admin\",\n  \"DESCRIPTION\": \"Doublon\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "Super-Admin existe déjà dans les données de départ (302): la contrainte UNIQUE sur nom_droit donne 409."
-          }
+          },
+          "response": []
         },
         {
           "name": "PUT id cree",
@@ -296,6 +305,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Modifiee par la collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/rjwj/droits/{{idCree}}",
               "host": [
@@ -308,17 +326,9 @@
                 "{{idCree}}"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"DESCRIPTION\": \"Modifiee par la collection\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "description": "NOM_DROIT absent: upd_droit conserve l'ancienne valeur."
-          }
+          },
+          "response": []
         },
         {
           "name": "PUT id inexistant",
@@ -342,6 +352,15 @@
                 "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Inexistant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/api/rjwj/droits/999999",
               "host": [
@@ -353,17 +372,9 @@
                 "droits",
                 "999999"
               ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"DESCRIPTION\": \"Inexistant\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "DELETE id cree",
@@ -394,7 +405,8 @@
                 "{{idCree}}"
               ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "DELETE du même id une 2e fois",
@@ -425,7 +437,8 @@
                 "{{idCree}}"
               ]
             }
-          }
+          },
+          "response": []
         }
       ]
     }
