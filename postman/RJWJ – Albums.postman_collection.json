@@ -497,11 +497,13 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "http://localhost:3010",
+      "type": "string"
     },
     {
       "key": "idCree",
-      "value": ""
+      "value": "",
+      "type": "string"
     }
   ]
 }
