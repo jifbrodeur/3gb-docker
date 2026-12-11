@@ -15,9 +15,11 @@
 
 import { Router } from "express";
 import * as ctrl from "../controllers/sbdd_commandes.mjs";
+import commandesRouter from "./sbdd_commandes.mjs";
 
 const router = Router();
 
+router.use("/commandes", commandesRouter);
 router.get("/",       ctrl.lireCommandes);
 router.get("/:id",    ctrl.lireCommandes);
 router.post("/",      ctrl.creerCommande);
