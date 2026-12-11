@@ -38,6 +38,10 @@ INSERT INTO  UTILISATEURS  (id_utilisateur, nom, prenom, courriel, adresse, type
 VALUES (2, 'Tremblay', 'Marie', 'marie.tremblay@email.ca', '456 Boul. Charest, Québec, QC', 'Personnel', 2);
 INSERT INTO  UTILISATEURS  (id_utilisateur, nom, prenom, courriel, adresse, type_utilisateur, id_droit)
 VALUES (3, 'Gagnon', 'Pierre', 'pierre.gagnon@email.ca', '789 Rue Dorion, Sherbrooke, QC', 'Régulier', 1);
+INSERT INTO UTILISATEURS (id_utilisateur, nom, prenom, courriel, adresse, type_utilisateur, id_droit)
+VALUES (4, 'Lavoie', 'Alexandre', 'alexandre.lavoie@email.ca', '100 Rue Sainte-Catherine, Montréal, QC', 'Régulier', 1);
+INSERT INTO UTILISATEURS (id_utilisateur, nom, prenom, courriel, adresse, type_utilisateur, id_droit)
+VALUES (5, 'Bouchard', 'Sophie', 'sophie.bouchard@email.ca', '200 Rue King, Sherbrooke, QC', 'Personnel', 2);
 
 -- 5. Historique de l''Inventaire
 INSERT INTO  HISTORIQUE_INVENTAIRE  (id_action_inventaire, date_ajout, id_album, id_utilisateur)
@@ -46,6 +50,10 @@ INSERT INTO  HISTORIQUE_INVENTAIRE  (id_action_inventaire, date_ajout, id_album,
 VALUES (2, TO_DATE('2026-10-05', 'YYYY-MM-DD'), 2, 2);
 INSERT INTO  HISTORIQUE_INVENTAIRE  (id_action_inventaire, date_ajout, id_album, id_utilisateur)
 VALUES (3, TO_DATE('2026-11-01', 'YYYY-MM-DD'), 5, 2);
+INSERT INTO HISTORIQUE_INVENTAIRE (id_action_inventaire, date_ajout, id_album, id_utilisateur)
+VALUES (4, TO_DATE('2026-11-10', 'YYYY-MM-DD'), 3, 2);
+INSERT INTO HISTORIQUE_INVENTAIRE (id_action_inventaire, date_ajout, id_album, id_utilisateur)
+VALUES (5, TO_DATE('2026-11-15', 'YYYY-MM-DD'), 4, 4);
 
 -- 6. Sessions actives/passées
 INSERT INTO  SESSIONS  (id_session, date_connexion, id_utilisateur) VALUES (1, TO_DATE('2026-11-05 14:20:00', 'YYYY-MM-DD HH24:MI:SS'), 1);
