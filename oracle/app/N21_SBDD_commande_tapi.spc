@@ -5,7 +5,7 @@ CREATE OR REPLACE PACKAGE COMMANDE_tapi IS
         p_date_livraison      IN commande.date_livraison%TYPE,
         p_status              IN commande.status%TYPE,
         p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
+        p_date_creation       IN commande.date_creation%TYPE DEFAULT NULL,
         p_test                IN VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2;
 
@@ -22,7 +22,7 @@ CREATE OR REPLACE PACKAGE COMMANDE_tapi IS
         p_date_livraison      IN commande.date_livraison%TYPE DEFAULT NULL,
         p_status              IN commande.status%TYPE DEFAULT NULL,
         p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE DEFAULT NULL,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
+        p_date_creation       IN commande.date_creation%TYPE DEFAULT NULL,
         p_test                IN VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2;
 

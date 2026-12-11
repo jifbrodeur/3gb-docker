@@ -7,13 +7,13 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         p_date_livraison      IN commande.date_livraison%TYPE,
         p_status              IN commande.status%TYPE,
         p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
+        p_date_creation       IN commande.date_creation%TYPE DEFAULT NULL,
         p_test                IN VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2 IS
         l_scope                   VARCHAR2(61) := gc_scope_prefix || 'ins_commande';
         l_params                  logger.tab_param;
         l_id_commande             commande.id_commande%TYPE;
-        l_date_creation           DATE := coalesce(p_date_création, SYSDATE);
+        l_date_creation           DATE := coalesce(p_date_creation, SYSDATE);
         l_reponse                 VARCHAR2(4000);
         l_error_mess              VARCHAR2(4000);
         l_error_code              NUMBER;
@@ -28,7 +28,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         logger.append_param(l_params, 'p_date_livraison', p_date_livraison);
         logger.append_param(l_params, 'p_status', p_status);
         logger.append_param(l_params, 'p_utilisateur_id_user', p_utilisateur_id_user);
-        logger.append_param(l_params, 'p_date_création', l_date_creation);
+        logger.append_param(l_params, 'p_date_creation', l_date_creation);
         logger.append_param(l_params, 'p_test', p_test);
         logger.log('>>>DÉBUT de l''insertion', l_scope, NULL, l_params);
 
@@ -42,7 +42,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
 
         INSERT INTO commande (
             prix_total,
-            date_création,
+            date_creation,
             date_livraison,
             status,
             utilisateur_id_user
@@ -223,7 +223,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
                        'id'         VALUE id_commande,
                        'attributes' VALUE JSON_OBJECT(
                            'prixTotal'         VALUE prix_total,
-                           'dateCreation'      VALUE TO_CHAR(date_création, 'YYYY-MM-DD"T"HH24:MI:SS'),
+                           'dateCreation'      VALUE TO_CHAR(date_creation, 'YYYY-MM-DD"T"HH24:MI:SS'),
                            'dateLivraison'     VALUE TO_CHAR(date_livraison, 'YYYY-MM-DD"T"HH24:MI:SS'),
                            'status'            VALUE status,
                            'utilisateurIdUser' VALUE utilisateur_id_user
@@ -234,7 +234,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
                )
           INTO l_json_commandes
           FROM (
-              SELECT id_commande, prix_total, date_création, date_livraison, status, utilisateur_id_user
+              SELECT id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user
                 FROM commande
                WHERE id_commande = coalesce(p_id_commande, id_commande)
                ORDER BY id_commande
@@ -316,14 +316,14 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         p_date_livraison      IN commande.date_livraison%TYPE DEFAULT NULL,
         p_status              IN commande.status%TYPE DEFAULT NULL,
         p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE DEFAULT NULL,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
+        p_date_creation       IN commande.date_creation%TYPE DEFAULT NULL,
         p_test                IN VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2 IS
         l_scope                   VARCHAR2(61) := gc_scope_prefix || 'upd_commande';
         l_params                  logger.tab_param;
         r_commande                commande%ROWTYPE;
         l_prix_total              commande.prix_total%TYPE;
-        l_date_creation           commande.date_création%TYPE;
+        l_date_creation           commande.date_creation%TYPE;
         l_date_livraison          commande.date_livraison%TYPE;
         l_status                  commande.status%TYPE;
         l_user_id                 commande.utilisateur_id_user%TYPE;
@@ -342,7 +342,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         logger.append_param(l_params, 'p_date_livraison', p_date_livraison);
         logger.append_param(l_params, 'p_status', p_status);
         logger.append_param(l_params, 'p_utilisateur_id_user', p_utilisateur_id_user);
-        logger.append_param(l_params, 'p_date_création', p_date_création);
+        logger.append_param(l_params, 'p_date_creation', p_date_creation);
         logger.append_param(l_params, 'p_test', p_test);
         logger.log('>>>DÉBUT de la mise à jour', l_scope, NULL, l_params);
 
@@ -361,7 +361,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         END;
 
         l_prix_total     := coalesce(p_prix_total, r_commande.prix_total);
-        l_date_creation  := coalesce(p_date_création, r_commande.date_création);
+        l_date_creation  := coalesce(p_date_creation, r_commande.date_creation);
         l_date_livraison := coalesce(p_date_livraison, r_commande.date_livraison);
         l_status         := coalesce(p_status, r_commande.status);
         l_user_id        := coalesce(p_utilisateur_id_user, r_commande.utilisateur_id_user);
@@ -376,7 +376,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
 
         UPDATE commande
            SET prix_total          = l_prix_total,
-               date_création       = l_date_creation,
+               date_creation       = l_date_creation,
                date_livraison      = l_date_livraison,
                status              = l_status,
                utilisateur_id_user = l_user_id
