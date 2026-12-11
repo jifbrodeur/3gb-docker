@@ -1,0 +1,37 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"NOM\": \"Test\",\r
+
+    \    \"PRENOM\": \"Postman\",\r
+
+    \    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r
+
+    \    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r
+
+    \    \"TYPE_UTILISATEUR\": \"Régulier\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status 201 - Création utilisateur\", () => {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.collectionVariables.set(\r
+
+      \    \"createdUserId\",\r
+
+      \    pm.response.json().data.id\r
+
+      );"
+    language: text/javascript
+order: 5000

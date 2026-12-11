@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs/"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"PRENOM\": \"Postman\",\r
+
+    \    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r
+
+    \    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r
+
+    \    \"TYPE_UTILISATEUR\": \"Régulier\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 400\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 6000

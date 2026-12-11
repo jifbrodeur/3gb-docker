@@ -1,0 +1,27 @@
+$kind: collection
+description: |-
+  Tests de /api/cours, modele pour les collections d'equipe.
+
+  Ordre : lancer la collection entiere (Run collection), dans l'ordre. POST valide enregistre l'id cree dans la variable idCree, utilisee par PUT et DELETE.
+
+  baseUrl vaut [http://localhost:3010](http://localhost:3010) (API directe). Pour nginx : newman run ... --env-var baseUrl=[http://localhost:8080](http://localhost:8080)
+
+  La table COURS n'a pas de contrainte UNIQUE : cette collection n'a donc pas de cas 409. Vos collections doivent en avoir un (POST doublon).
+variables:
+  baseUrl: http://localhost:3010
+  idCree: ""
+  createdUserId: ""
+scripts:
+  - type: http:afterResponse
+    code: |-
+      // Vérifie à chaque requête que la reponse est un document JSON:API
+      pm.test("Document JSON:API", () => {
+          const doc = pm.response.json();
+          const succes = doc.data !== undefined && doc.meta !== undefined;
+          const erreur = Array.isArray(doc.errors) && doc.errors.length > 0;
+          pm.expect(succes || erreur, "data + meta, ou errors[]").to.be.true;
+          if (erreur) {
+              pm.expect(Number(doc.errors[0].status), "errors[0].status = code HTTP").to.eql(pm.response.code);
+          }
+      });
+    language: text/javascript

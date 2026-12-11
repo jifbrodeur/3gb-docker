@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:3010/api/rjwj/utilisateurs/1
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status 200 - Utilisateur par ID\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 2000

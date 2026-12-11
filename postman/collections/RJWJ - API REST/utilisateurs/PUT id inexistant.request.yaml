@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs/999999"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"NOM\": \"TestModifie\",\r
+
+    \    \"PRENOM\": \"Postman\",\r
+
+    \    \"COURRIEL\": \"postman1796929676@email.ca\",\r
+
+    \    \"ADRESSE\": \"456 Rue Modifie, Montréal, QC\",\r
+
+    \    \"TYPE_UTILISATEUR\": \"Régulier\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 404\", function () {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      });"
+    language: text/javascript
+order: 9000
