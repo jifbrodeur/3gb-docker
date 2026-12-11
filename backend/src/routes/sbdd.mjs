@@ -14,9 +14,15 @@
 // =====================================================================
 
 import { Router } from "express";
+import * as ctrl from "../controllers/sbdd_commandes.mjs";
 
 const router = Router();
 
-// Entites de l'equipe : une ligne import + une ligne router.use() chacune
+router.get("/",       ctrl.lireCommandes);
+router.get("/:id",    ctrl.lireCommandes);
+router.post("/",      ctrl.creerCommande);
+router.put("/:id",    ctrl.modifierCommande);
+router.put("/",       ctrl.modifierCommande);
+router.delete("/:id", ctrl.supprimerCommande);
 
 export default router;
