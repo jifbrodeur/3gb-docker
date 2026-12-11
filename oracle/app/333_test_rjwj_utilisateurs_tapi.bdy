@@ -18,12 +18,12 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
 
         l_courriel := 'test_' || RAWTOHEX(SYS_GUID()) || '@exemple.com';
 
-        l_reponse := utilisateurs_api.ins_utilisateur(
+        l_reponse := utilisateur_api.ins_utilisateur(
             'Test',
             'Utilisateur',
             l_courriel,
             'Montreal',
-            'membre',
+            'Régulier',
             g_mode_test
         );
 
@@ -51,10 +51,10 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_prenom := 'Jean';
         l_courriel := 'test_' || RAWTOHEX(SYS_GUID()) || '@exemple.com';
         l_adresse := 'Montreal';
-        l_type_utilisateur := 'membre';
+        l_type_utilisateur := 'Régulier';
 
         -- act
-        g_reponse_obj := utilisateurs_api.ins_utilisateur(
+        g_reponse_obj := utilisateur_api.ins_utilisateur(
             l_nom,
             l_prenom,
             l_courriel,
@@ -97,10 +97,10 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_prenom := 'Jean';
         l_courriel := 'test_' || RAWTOHEX(SYS_GUID()) || '@exemple.com';
         l_adresse := 'Montreal';
-        l_type_utilisateur := 'membre';
+        l_type_utilisateur := 'Régulier';
 
         -- act
-        g_reponse_obj := utilisateurs_api.ins_utilisateur(
+        g_reponse_obj := utilisateur_api.ins_utilisateur(
             l_nom,
             l_prenom,
             l_courriel,
@@ -110,13 +110,13 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         );
 
         l_status_code :=
-            COALESCE(JSON_VALUE(g_reponse_obj, '$.errors[0].code'), '-99999');
+            COALESCE(JSON_VALUE(g_reponse_obj, '$.errors[0].status'), '-99999');
 
         DBMS_OUTPUT.PUT_LINE('g_reponse_obj: ' || g_reponse_obj);
         DBMS_OUTPUT.PUT_LINE('l_status_code: ' || l_status_code);
 
         -- assert
-        ut.expect(l_status_code).to_equal('-1400');
+        ut.expect(l_status_code).to_equal('400');
 
         ROLLBACK;
 
@@ -139,7 +139,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_nom := 'Nom modifie';
 
         -- act
-        g_reponse_obj := utilisateurs_api.upd_utilisateur(
+        g_reponse_obj := utilisateur_api.upd_utilisateur(
             l_id_utilisateur,
             l_nom,
             p_test => g_mode_test
@@ -172,7 +172,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_id_utilisateur := -999999;
 
         -- act
-        g_reponse_obj := utilisateurs_api.upd_utilisateur(
+        g_reponse_obj := utilisateur_api.upd_utilisateur(
             l_id_utilisateur,
             p_test => g_mode_test
         );
@@ -204,7 +204,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         creer_utilisateur_test(l_id_utilisateur);
 
         -- act
-        g_reponse_obj := utilisateurs_api.del_utilisateur(
+        g_reponse_obj := utilisateur_api.del_utilisateur(
             l_id_utilisateur,
             g_mode_test
         );
@@ -236,7 +236,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_id_utilisateur := -999999;
 
         -- act
-        g_reponse_obj := utilisateurs_api.del_utilisateur(
+        g_reponse_obj := utilisateur_api.del_utilisateur(
             l_id_utilisateur,
             g_mode_test
         );
@@ -268,7 +268,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         creer_utilisateur_test(l_id_utilisateur);
 
         -- act
-        g_reponse_obj := utilisateurs_api.get_utilisateur(
+        g_reponse_obj := utilisateur_api.get_utilisateur(
             l_id_utilisateur
         );
 
@@ -299,7 +299,7 @@ CREATE OR REPLACE PACKAGE BODY test_utilisateurs_api IS
         l_id_utilisateur := -999999;
 
         -- act
-        g_reponse_obj := utilisateurs_api.get_utilisateur(
+        g_reponse_obj := utilisateur_api.get_utilisateur(
             l_id_utilisateur
         );
 
