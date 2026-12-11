@@ -208,7 +208,10 @@ CREATE TABLE HISTORIQUE_INVENTAIRE (
     DATE_AJOUT            DATE DEFAULT SYSDATE NOT NULL,
     ID_ALBUM              NUMBER NOT NULL,
     ID_UTILISATEUR        NUMBER NOT NULL,
-    CONSTRAINT historique_inventaire_pk PRIMARY KEY (id_action_inventaire)
+    CONSTRAINT historique_inventaire_pk PRIMARY KEY (id_action_inventaire),
+    CONSTRAINT historique_inventaire_uk
+    UNIQUE (DATE_AJOUT, ID_UTILISATEUR, ID_ALBUM)
+   
 );
 
 CREATE TABLE UTILISATEURS (
