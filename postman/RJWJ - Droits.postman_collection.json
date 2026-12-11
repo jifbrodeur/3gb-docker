@@ -1,0 +1,478 @@
+{
+  "info": {
+    "_postman_id": "6f2547ac-b83f-4217-a659-6fb501419263",
+    "name": "RJWJ - Droits",
+    "description": "Tests de /api/rjwj/droits (entité droit).\n\nOrdre : lancer la collection entière (Run collection), dans l'ordre. POST valide enregistre l'id créé dans la variable idCree, utilisée par PUT et DELETE.\n\nbaseUrl vaut http://localhost:3010 (API directe). Pour nginx : newman run ... --env-var baseUrl=http://localhost:8080",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60826549",
+    "_collection_link": "https://go.postman.co/collection/60826549-6f2547ac-b83f-4217-a659-6fb501419263?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "droits",
+      "item": [
+        {
+          "name": "GET liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id existant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "1"
+              ]
+            },
+            "description": "Le droit 1 (Abonné Standard) vient des données de départ (302)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "999999"
+              ]
+            },
+            "description": "Le 404 est produit par droit_api.get_droit (PL/SQL)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET id non entier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "abc"
+              ]
+            },
+            "description": "Le 400 est produit par le contrôleur (idValide), avant tout appel à Oracle."
+          },
+          "response": []
+        },
+        {
+          "name": "POST valide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 201\", () => pm.response.to.have.status(201));",
+                  "const doc = pm.response.json();",
+                  "pm.test(\"data.id >= 1\", () => pm.expect(Number(doc.data.id)).to.be.at.least(1));",
+                  "// Les requetes suivantes (PUT, DELETE) utilisent cet id",
+                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"NOM_DROIT\": \"Droit Postman {{$timestamp}}\",\n  \"DESCRIPTION\": \"Cree par la collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits"
+              ]
+            },
+            "description": "{{$timestamp}} rend NOM_DROIT unique à chaque exécution (contrainte UNIQUE): la collection peut être rejouée."
+          },
+          "response": []
+        },
+        {
+          "name": "POST invalide (NOT NULL absent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Sans NOM_DROIT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits"
+              ]
+            },
+            "description": "NOM_DROIT est NOT NULL: droit_api.ins_droit retourne 400."
+          },
+          "response": []
+        },
+        {
+          "name": "POST doublon (UNIQUE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errors[0].status = 409\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"409\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"NOM_DROIT\": \"Super-Admin\",\n  \"DESCRIPTION\": \"Doublon\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits"
+              ]
+            },
+            "description": "Super-Admin existe déjà dans les données de départ (302): la contrainte UNIQUE sur nom_droit donne 409."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data.id = idCree\", () => pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get(\"idCree\"))));",
+                  "pm.test(\"description modifiée\", () => pm.expect(pm.response.json().data.attributes.description).to.eql(\"Modifiee par la collection\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Modifiee par la collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "{{idCree}}"
+              ]
+            },
+            "description": "NOM_DROIT absent: upd_droit conserve l'ancienne valeur."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DESCRIPTION\": \"Inexistant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"meta.statusCode = 200\", () => pm.expect(Number(pm.response.json().meta.statusCode)).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "{{idCree}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE du même id une 2e fois",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/droits/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "droits",
+                "{{idCree}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Vérifie à chaque requête que la reponse est un document JSON:API",
+          "pm.test(\"Document JSON:API\", () => {",
+          "    const doc = pm.response.json();",
+          "    const succes = doc.data !== undefined && doc.meta !== undefined;",
+          "    const erreur = Array.isArray(doc.errors) && doc.errors.length > 0;",
+          "    pm.expect(succes || erreur, \"data + meta, ou errors[]\").to.be.true;",
+          "    if (erreur) {",
+          "        pm.expect(Number(doc.errors[0].status), \"errors[0].status = code HTTP\").to.eql(pm.response.code);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3010",
+      "type": "string"
+    },
+    {
+      "key": "idCree",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

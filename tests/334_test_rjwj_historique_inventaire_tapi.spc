@@ -1,7 +1,7 @@
 
 CREATE OR REPLACE PACKAGE historique_inventaire_api_tests IS
 
-   --%suite(test_historique_inventaire_tapi)
+   --%suite(test_historique_inventaire_api)
    --%suitepath(alltests)
    --%rollback(manual)
 

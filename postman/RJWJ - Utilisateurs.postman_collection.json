@@ -1,0 +1,468 @@
+{
+  "info": {
+    "_postman_id": "00cd4030-36f2-4eab-a27c-5b27e0c0e709",
+    "name": "RJWJ - Utilisateurs",
+    "description": "Tests de /api/cours, modele pour les collections d'equipe.\n\nOrdre : lancer la collection entiere (Run collection), dans l'ordre. POST valide enregistre l'id cree dans la variable idCree, utilisee par PUT et DELETE.\n\nbaseUrl vaut [http://localhost:3010](http://localhost:3010) (API directe). Pour nginx : newman run ... --env-var baseUrl=[http://localhost:8080](http://localhost:8080)\n\nLa table COURS n'a pas de contrainte UNIQUE : cette collection n'a donc pas de cas 409. Vos collections doivent en avoir un (POST doublon).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60826549",
+    "_collection_link": "https://go.postman.co/collection/60826549-00cd4030-36f2-4eab-a27c-5b27e0c0e709?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "utilisateurs",
+      "item": [
+        {
+          "name": "GET liste utilisateurs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 - Liste utilisateurs\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 - Utilisateur par ID\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3010/api/rjwj/utilisateurs/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3010",
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404 - Utilisateur inexistant\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id non entier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400 - ID invalide\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST créer utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 - Création utilisateur\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(",
+                  "    \"createdUserId\",",
+                  "    pm.response.json().data.id",
+                  ");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NOM\": \"Test\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST not null error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman{{$timestamp}}@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST duplicate error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NOM\": \"Test\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"jean.dupont@email.ca\",\r\n    \"ADRESSE\": \"123 Rue Test, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT modifier utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NOM\": \"TestModifie\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman-put-{{$guid}}@email.ca\",\r\n    \"ADRESSE\": \"456 Rue Modifie, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "{{createdUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"NOM\": \"TestModifie\",\r\n    \"PRENOM\": \"Postman\",\r\n    \"COURRIEL\": \"postman1796929676@email.ca\",\r\n    \"ADRESSE\": \"456 Rue Modifie, Montréal, QC\",\r\n    \"TYPE_UTILISATEUR\": \"Régulier\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "{{createdUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE id 2eme fois",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/utilisateurs/{{createdUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "utilisateurs",
+                "{{createdUserId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Vérifie à chaque requête que la reponse est un document JSON:API",
+          "pm.test(\"Document JSON:API\", () => {",
+          "    const doc = pm.response.json();",
+          "    const succes = doc.data !== undefined && doc.meta !== undefined;",
+          "    const erreur = Array.isArray(doc.errors) && doc.errors.length > 0;",
+          "    pm.expect(succes || erreur, \"data + meta, ou errors[]\").to.be.true;",
+          "    if (erreur) {",
+          "        pm.expect(Number(doc.errors[0].status), \"errors[0].status = code HTTP\").to.eql(pm.response.code);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3010",
+      "type": "string"
+    },
+    {
+      "key": "idCree",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdUserId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

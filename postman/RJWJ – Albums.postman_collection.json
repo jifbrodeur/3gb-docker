@@ -1,0 +1,507 @@
+{
+  "info": {
+    "_postman_id": "3be1d8db-966b-430d-a603-5833dd7b940e",
+    "name": "RJWJ – Albums",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60826549",
+    "_collection_link": "https://go.postman.co/collection/60826549-3be1d8db-966b-430d-a603-5833dd7b940e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Albums",
+      "item": [
+        {
+          "name": "GET liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Statut 200 - Liste albums\", () => pm.response.to.have.status(200));\r",
+                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));\r",
+                  "\r",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id existant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Statut 200 - Album existant\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 404 - Album inexistant\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET id non entier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST valide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 201 - Album cree\", () => pm.response.to.have.status(201));",
+                  "const doc = pm.response.json();",
+                  "pm.test(\"data.id >= 1\", () => pm.expect(Number(doc.data.id)).to.be.at.least(1));",
+                  "// Les requetes suivantes (PUT, DELETE) utilisent cet id",
+                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"TITRE\": \"Nouvel Album Postman {{$timestamp}}\",\n    \"ARTISTE\": \"Postman (version cool)\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums"
+              ]
+            },
+            "description": "{{$timestamp}} rend la valeur unique a chaque execution : la collection peut etre rejouee. Pour le cas 409, envoyez plutot une valeur UNIQUE deja presente dans vos donnees de depart."
+          },
+          "response": []
+        },
+        {
+          "name": "POST invalide (NOT NULL absent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 400 - Champ obligatoire manquant\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));",
+                  "pm.test(\"errors[0].code = -20001\", () => pm.expect(pm.response.json().errors[0].code).to.eql(\"-20001\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ARTISTE\": \"Artiste Sans Titre\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST invalide (Doublon)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 409 - Doublon\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errors[0].status = 409\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"409\"));",
+                  "pm.test(\"errors[0].code = -1\", () => pm.expect(pm.response.json().errors[0].code).to.eql(\"-1\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"TITRE\": \"Abbey Road\",\n    \"ARTISTE\": \"The Beatles\",\n    \"ANNEE_SORTIE\": \"1969-09-26\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"Vinyle\",\n    \"STATUT_DISPO\": \"Y\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 200 - Album modifie\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data.id = idCree\", () => pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get(\"idCree\"))));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"TITRE\": \"Album Postman {{$timestamp}} avec titre et statut modifie\",\n    \"ARTISTE\": \"Postman (version cool)\",\n    \"ANNEE_SORTIE\": \"2026-01-01\",\n    \"ID_GENRE\": 1,\n    \"FORMAT\": \"CD\",\n    \"STATUT_DISPO\": \"N\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "{{idCree}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 404 - Album inexistant\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"TITRE\": \"Album qui existe pas\",\n    \"ARTISTE\": \"Casper le fantome\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 200 - Album supprime\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"meta.statusCode = 200\", () => pm.expect(Number(pm.response.json().meta.statusCode)).to.eql(200));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "{{idCree}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE du même id une 2e fois",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code 404 - Album deja supprime\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rjwj/albums/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rjwj",
+                "albums",
+                "{{idCree}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// Vérifie à chaque requête que la reponse est un document JSON:API\r",
+          "pm.test(\"Document JSON:API\", () => {\r",
+          "    const doc = pm.response.json();\r",
+          "    const succes = doc.data !== undefined && doc.meta !== undefined;\r",
+          "    const erreur = Array.isArray(doc.errors) && doc.errors.length > 0;\r",
+          "    pm.expect(succes || erreur, \"data + meta, ou errors[]\").to.be.true;\r",
+          "    if (erreur) {\r",
+          "        pm.expect(Number(doc.errors[0].status), \"errors[0].status = code HTTP\").to.eql(pm.response.code);\r",
+          "    }\r",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "idCree",
+      "value": ""
+    }
+  ]
+}
