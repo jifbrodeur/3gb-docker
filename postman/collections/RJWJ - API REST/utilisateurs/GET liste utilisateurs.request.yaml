@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs/"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status 200 - Liste utilisateurs\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });"
+    language: text/javascript
+order: 1000

@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs/999999"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status 404 - Utilisateur inexistant\", () => {\r
+
+      \    pm.response.to.have.status(404);\r
+
+      });"
+    language: text/javascript
+order: 3000

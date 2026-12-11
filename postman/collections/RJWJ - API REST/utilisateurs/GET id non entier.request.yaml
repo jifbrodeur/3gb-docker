@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/rjwj/utilisateurs/abc"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status 400 - ID invalide\", () => {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });"
+    language: text/javascript
+order: 4000

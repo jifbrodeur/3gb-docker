@@ -7,7 +7,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
       l_resultat VARCHAR2(4000);
       l_id       NUMBER;
    BEGIN
-      l_resultat := historique_inventaire_tapi.ins_historique_inventaire(
+      l_resultat := historique_inventaire_api.ins_historique_inventaire(
          SYSDATE, 2, 1, 'O'
       );
 
@@ -21,7 +21,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
       l_resultat    VARCHAR2(4000);
       l_code_erreur NUMBER;
    BEGIN
-      l_resultat := historique_inventaire_tapi.ins_historique_inventaire(
+      l_resultat := historique_inventaire_api.ins_historique_inventaire(
          NULL, 2, 1, 'O'
       );
 
@@ -38,7 +38,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
    BEGIN
       l_id := 1;
 
-      l_resultat_get := historique_inventaire_tapi.get_historique_inventaire(
+      l_resultat_get := historique_inventaire_api.get_historique_inventaire(
          l_id
       );
 
@@ -52,7 +52,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
       l_resultat    VARCHAR2(4000);
       l_code_erreur NUMBER;
    BEGIN
-      l_resultat := historique_inventaire_tapi.get_historique_inventaire(-1);
+      l_resultat := historique_inventaire_api.get_historique_inventaire(-1);
 
       l_code_erreur := JSON_VALUE(l_resultat, '$.errors[0].status');
 
@@ -67,9 +67,9 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
    BEGIN
       l_id := 2;
 
-      l_resultat := historique_inventaire_tapi.upd_historique_inventaire(
-         DATE '2026-11-05',
+      l_resultat := historique_inventaire_api.upd_historique_inventaire(
          l_id,
+         DATE '2026-11-05',
          NULL,
          NULL,
          'O'
@@ -85,9 +85,9 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
       l_resultat    VARCHAR2(4000);
       l_code_erreur NUMBER;
    BEGIN
-      l_resultat := historique_inventaire_tapi.upd_historique_inventaire(
-         NULL,
+      l_resultat := historique_inventaire_api.upd_historique_inventaire(
          -1,
+         NULL,
          NULL,
          NULL,
          'O'
@@ -106,7 +106,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
    BEGIN
       l_id := 3;
 
-      l_resultat := historique_inventaire_tapi.del_historique_inventaire(
+      l_resultat := historique_inventaire_api.del_historique_inventaire(
          l_id, 'O'
       );
 
@@ -120,7 +120,7 @@ CREATE OR REPLACE PACKAGE BODY historique_inventaire_api_tests IS
       l_resultat    VARCHAR2(4000);
       l_code_erreur NUMBER;
    BEGIN
-      l_resultat := historique_inventaire_tapi.del_historique_inventaire(
+      l_resultat := historique_inventaire_api.del_historique_inventaire(
          -1, 'O'
       );
 
