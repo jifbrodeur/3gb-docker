@@ -1,13 +1,14 @@
 create or replace package body album_api_tests is
 
    /**
-    * Description   tests unitaires du package album_api (ins_album, upd_album, del_album, get_album)
+    * Description   tests unitaires du package album_tapi (ins_album, upd_album, del_album, get_album)
     *
     * @version      1.0                 Création du package de tests (généré par utPLSQL pour SQL Developer)
     * @version      1.1                 Données de test créées avant chaque test, ROLLBACK après chaque test,
     *                                   paramètres nommés, vérification des valeurs modifiées dans upd_album
     * @version      1.2                 Migration 3gb-docker: erreurs vérifiées par leur statut HTTP (errors[0].status),
     *                                   del_album vérifie meta.statusCode
+    * @version      1.3                 Le package testé s'appelle album_tapi (321_rjwj_album_tapi)
     *
     * @example      exec ut.run('album_api_tests');
     *
