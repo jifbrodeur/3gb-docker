@@ -15,10 +15,12 @@
 
 import { Router } from "express";
 import droitsRouter from "./rjwj_droits.mjs";
+import albumsRouter from "./rjwj_albums.mjs";
 
 const router = Router();
 
 // Entites de l'equipe : une ligne import + une ligne router.use() chacune
 router.use("/droits", droitsRouter);   // -> /api/rjwj/droits
+router.use("/albums", albumsRouter)
 
 export default router;
