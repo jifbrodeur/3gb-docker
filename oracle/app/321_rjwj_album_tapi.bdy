@@ -1,4 +1,4 @@
-CREATE OR REPLACE PACKAGE BODY album_tapi AS
+CREATE OR REPLACE PACKAGE BODY album_api AS
     -- variable global pour logger afin de contenir le nom du package
     gc_scope_prefix CONSTANT VARCHAR2(31) := lower($$plsql_unit) || '.';
  /**
@@ -211,8 +211,8 @@ CREATE OR REPLACE PACKAGE BODY album_tapi AS
                 p_statut_dispo, r_album.statut_dispo
             )
         WHERE
-            id_album = p_id_album
-        RETURNING id_album, titre, artiste, annee_sortie, id_genre INTO r_album;
+            id_album = p_id_album;
+        -- RETURNING id_album, titre, artiste, annee_sortie, id_genre INTO r_album;
         l_nbre_rangee := sql%rowcount;
         logger.append_param(l_params, 'sql%l_nbre_rangee: ', l_nbre_rangee);
         logger.log('>>>FIN de la procédure', l_scope, NULL, l_params);
@@ -223,7 +223,7 @@ CREATE OR REPLACE PACKAGE BODY album_tapi AS
         l_reponse := JSON_OBJECT(
             'data' VALUE JSON_OBJECT(
                 'type'       VALUE 'album',
-                'id'         VALUE l_id_album,
+                'id'         VALUE r_album.id_album,
                 'attributes' VALUE JSON_OBJECT(
                     'titre'             VALUE r_album.titre,
                     'artiste'           VALUE r_album.artiste,
@@ -555,6 +555,6 @@ CREATE OR REPLACE PACKAGE BODY album_tapi AS
             );
             RETURN l_reponse;
     END get_album;
-END album_tapi;
+END album_api;
 /
 SHOW ERRORS;

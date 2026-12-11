@@ -1,4 +1,4 @@
-CREATE OR REPLACE PACKAGE album_tapi IS
+CREATE OR REPLACE PACKAGE album_api IS
     TYPE album_api_rec IS RECORD (
             id_album album.id_album%TYPE,
             titre album.titre%TYPE, 
@@ -51,6 +51,6 @@ RETURN VARCHAR2;
         p_taille IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2;
     
-END album_tapi;
+END album_api;
 /
 SHOW ERRORS;
