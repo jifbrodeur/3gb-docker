@@ -1,76 +1,7 @@
-CREATE OR REPLACE PACKAGE COMMANDE_tapi IS
-    /**
-     * Description   Package API CRUD pour la table COMMANDE au format JSON:API
-     *
-     * @version      2.2.0
-     * @author       Dragomir Georgiev
-     * @created      2026-11-05
-     */
-
-    -- Insertion (Create)
-    FUNCTION ins_commande (
-        p_prix_total          IN commande.prix_total%TYPE,
-        p_date_livraison      IN commande.date_livraison%TYPE,
-        p_status              IN commande.status%TYPE,
-        p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
-        p_test                IN VARCHAR2 DEFAULT 'N'
-    ) RETURN VARCHAR2;
-
-    -- Sélection (Read)
-    FUNCTION get_commande (
-        p_id_commande IN commande.id_commande%TYPE
-    ) RETURN VARCHAR2;
-
-    -- Mise à jour (Update)
-    FUNCTION upd_commande (
-        p_id_commande         IN commande.id_commande%TYPE,
-        p_prix_total          IN commande.prix_total%TYPE DEFAULT NULL,
-        p_date_livraison      IN commande.date_livraison%TYPE DEFAULT NULL,
-        p_status              IN commande.status%TYPE DEFAULT NULL,
-        p_utilisateur_id_user IN commande.utilisateur_id_user%TYPE DEFAULT NULL,
-        p_date_création       IN commande.date_création%TYPE DEFAULT NULL,
-        p_test                IN VARCHAR2 DEFAULT 'N'
-    ) RETURN VARCHAR2;
-
-    -- Suppression (Delete)
-    FUNCTION del_commande (
-        p_id_commande IN commande.id_commande%TYPE,
-        p_test        IN VARCHAR2 DEFAULT 'N'
-    ) RETURN VARCHAR2;
-
-END COMMANDE_tapi;
-/
-SHOW ERRORS;
-
 CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
 
-    gc_scope_prefix CONSTANT VARCHAR2(31) := lower($$plsql_unit) || '.';
+    gc_scope_prefix CONSTANT VARCHAR2(261) := lower($$plsql_unit_owner || '.' || $$plsql_unit) || '.';
 
-    /**
-     * Description   Fonction pour insérer une commande dans la table COMMANDE
-     *
-     * @version      2.2.0               Validation prix/date, append_param et gestion FK utilisateur (404)
-     *
-     * @example      l_reponse := COMMANDE_tapi.ins_commande(45.50, SYSDATE + 5, 'EN_COURS', 1, SYSDATE, 'N');
-     *
-     * @issue        n/a
-     *
-     * @author       Dragomir Georgiev
-     * @created      2026-11-05
-     * @param        p_prix_total              Prix total de la commande (doit être > 0)
-     * @param        p_date_livraison          Date prévue pour la livraison (doit être >= date de création)
-     * @param        p_status                  Statut de la commande (ex. EN_COURS, LIVRÉE, ANNULÉE)
-     * @param        p_utilisateur_id_user     Clé étrangère de l'utilisateur rattaché
-     * @param        p_date_création           Date de création de la commande (optionnel, SYSDATE par défaut)
-     * @param        p_test                    Paramètre de test ('O' pour ne pas sauvegarder, 'N' pour commit)
-     * @return       l_reponse                 Objet JSON au format JSON:API avec status et ID généré
-     * @exception    ex_valeur_nulle           Si une colonne obligatoire est null, code d'erreur -1400 (400 Bad Request)
-     * @exception    ex_prix_invalide          Si p_prix_total <= 0, code d'erreur -20010 (400 Bad Request)
-     * @exception    ex_date_invalide          Si p_date_livraison < date_création, code d'erreur -20011 (400 Bad Request)
-     * @exception    ex_utilisateur_inexistant Si p_utilisateur_id_user n'existe pas, code d'erreur -2291 (404 Not Found)
-     * @exception    OTHERS                    Exception non traitée, retournée en objet JSON avec code système (500)
-     */
     FUNCTION ins_commande (
         p_prix_total          IN commande.prix_total%TYPE,
         p_date_livraison      IN commande.date_livraison%TYPE,
@@ -225,6 +156,25 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             );
             RETURN l_reponse;
 
+        WHEN DUP_VAL_ON_INDEX THEN
+            ROLLBACK;
+            l_error_code := SQLCODE;
+            logger.log_error('>>>ERREUR de type DUP_VAL_ON_INDEX', l_scope, NULL, l_params);
+            l_reponse := JSON_OBJECT(
+                'errors' VALUE JSON_ARRAY(
+                    JSON_OBJECT(
+                        'status'  VALUE '409',
+                        'title'   VALUE 'Doublon',
+                        'detail'  VALUE 'Une commande avec cette valeur unique existe déjà',
+                        'code'    VALUE TO_CHAR(l_error_code),
+                        'meta'    VALUE JSON_OBJECT(
+                            'timestamp' VALUE TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS')
+                        )
+                    )
+                )
+            );
+            RETURN l_reponse;
+
         WHEN OTHERS THEN
             ROLLBACK;
             l_error_mess := SQLERRM;
@@ -246,99 +196,90 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             RETURN l_reponse;
     END ins_commande;
 
-    /**
-     * Description   Fonction pour récupérer une commande à partir de son identifiant
-     *
-     * @version      2.2.0               Retour 400 si ID null, append_param et retrait du ROLLBACK
-     *
-     * @example      l_reponse := COMMANDE_tapi.get_commande(1);
-     *
-     * @issue        n/a
-     *
-     * @author       Dragomir Georgiev
-     * @created      2026-11-05
-     * @param        p_id_commande       Clé primaire de la commande à consulter
-     * @return       l_reponse           Objet JSON contenant les détails de la commande ou un tableau d'erreurs
-     * @exception    ex_id_is_null       Si p_id_commande est null, code d'erreur -1 (400 Bad Request)
-     * @exception    ex_aucune_commande  Si l'identifiant est introuvable, code d'erreur -20001 (404 Not Found)
-     * @exception    OTHERS              Exception non traitée, retournée en objet JSON avec code système (500)
-     */
     FUNCTION get_commande (
-        p_id_commande IN commande.id_commande%TYPE
+        p_id_commande IN commande.id_commande%TYPE DEFAULT NULL,
+        p_limite      IN NUMBER DEFAULT 25,
+        p_debut       IN NUMBER DEFAULT 0,
+        p_taille      IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2 IS
         l_scope            VARCHAR2(61) := gc_scope_prefix || 'get_commande';
         l_params           logger.tab_param;
-        r_commande         commande%ROWTYPE;
-        l_reponse          VARCHAR2(4000);
+        l_json_commandes   CLOB;
+        l_reponse_clob     CLOB;
+        l_reponse          VARCHAR2(32767);
         l_error_mess       VARCHAR2(4000);
         l_error_code       NUMBER;
-        ex_id_is_null      EXCEPTION;
         ex_aucune_commande EXCEPTION;
     BEGIN
         logger.append_param(l_params, 'p_id_commande', p_id_commande);
+        logger.append_param(l_params, 'p_limite', p_limite);
+        logger.append_param(l_params, 'p_debut', p_debut);
+        logger.append_param(l_params, 'p_taille', p_taille);
         logger.log('>>>DÉBUT de la sélection', l_scope, NULL, l_params);
 
-        IF p_id_commande IS NULL THEN
-            RAISE ex_id_is_null;
+        SELECT JSON_ARRAYAGG(
+                   JSON_OBJECT(
+                       'type'       VALUE 'commande',
+                       'id'         VALUE id_commande,
+                       'attributes' VALUE JSON_OBJECT(
+                           'prixTotal'         VALUE prix_total,
+                           'dateCreation'      VALUE TO_CHAR(date_création, 'YYYY-MM-DD"T"HH24:MI:SS'),
+                           'dateLivraison'     VALUE TO_CHAR(date_livraison, 'YYYY-MM-DD"T"HH24:MI:SS'),
+                           'status'            VALUE status,
+                           'utilisateurIdUser' VALUE utilisateur_id_user
+                       )
+                   )
+                   ORDER BY id_commande
+                   RETURNING CLOB
+               )
+          INTO l_json_commandes
+          FROM (
+              SELECT id_commande, prix_total, date_création, date_livraison, status, utilisateur_id_user
+                FROM commande
+               WHERE id_commande = coalesce(p_id_commande, id_commande)
+               ORDER BY id_commande
+              OFFSET p_debut ROWS FETCH NEXT
+                  CASE WHEN p_limite > 0 THEN LEAST(p_limite, p_taille) ELSE p_taille END
+              ROWS ONLY
+          );
+
+        IF l_json_commandes IS NULL THEN
+            RAISE ex_aucune_commande;
         END IF;
 
-        BEGIN
-            SELECT *
-              INTO r_commande
-              FROM commande
-             WHERE id_commande = p_id_commande;
-        EXCEPTION
-            WHEN NO_DATA_FOUND THEN
-                RAISE ex_aucune_commande;
-        END;
+        SELECT JSON_OBJECT(
+                   'data' VALUE l_json_commandes FORMAT JSON,
+                   'meta' VALUE JSON_OBJECT(
+                       'status'     VALUE 'success',
+                       'statusCode' VALUE 200,
+                       'pagination' VALUE JSON_OBJECT(
+                           'offset' VALUE p_debut,
+                           'limit'  VALUE CASE WHEN p_limite > 0 THEN LEAST(p_limite, p_taille) ELSE p_taille END
+                       )
+                   )
+                   RETURNING CLOB
+               )
+          INTO l_reponse_clob
+          FROM dual;
 
-        l_reponse := JSON_OBJECT(
-            'data' VALUE JSON_OBJECT(
-                'type'       VALUE 'commande',
-                'id'         VALUE r_commande.id_commande,
-                'attributes' VALUE JSON_OBJECT(
-                    'prixTotal'         VALUE r_commande.prix_total,
-                    'dateCreation'      VALUE TO_CHAR(r_commande.date_création, 'YYYY-MM-DD"T"HH24:MI:SS'),
-                    'dateLivraison'     VALUE TO_CHAR(r_commande.date_livraison, 'YYYY-MM-DD"T"HH24:MI:SS'),
-                    'status'            VALUE r_commande.status,
-                    'utilisateurIdUser' VALUE r_commande.utilisateur_id_user
-                )
-            ),
-            'meta' VALUE JSON_OBJECT(
-                'status'     VALUE 'success',
-                'statusCode' VALUE 200
-            )
-        );
+        l_reponse := DBMS_LOB.SUBSTR(l_reponse_clob, 32767, 1);
 
         logger.log('>>>FIN de la sélection', l_scope, NULL, l_params);
         RETURN l_reponse;
 
     EXCEPTION
-        WHEN ex_id_is_null THEN
-            logger.log_error('>>>ERREUR de type ex_id_is_null', l_scope, NULL, l_params);
-            l_reponse := JSON_OBJECT(
-                'errors' VALUE JSON_ARRAY(
-                    JSON_OBJECT(
-                        'status'  VALUE '400',
-                        'title'   VALUE 'ID de commande requis',
-                        'detail'  VALUE 'Erreur : l''ID de la commande ne peut pas être null lors de la sélection',
-                        'code'    VALUE TO_CHAR(-1),
-                        'meta'    VALUE JSON_OBJECT(
-                            'timestamp' VALUE TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS')
-                        )
-                    )
-                )
-            );
-            RETURN l_reponse;
-
         WHEN ex_aucune_commande THEN
+            ROLLBACK;
             logger.log_error('>>>ERREUR de type ex_aucune_commande', l_scope, NULL, l_params);
             l_reponse := JSON_OBJECT(
                 'errors' VALUE JSON_ARRAY(
                     JSON_OBJECT(
                         'status'  VALUE '404',
                         'title'   VALUE 'Commande non trouvée',
-                        'detail'  VALUE 'Aucune commande trouvée pour l''ID ' || p_id_commande,
+                        'detail'  VALUE CASE WHEN p_id_commande IS NULL
+                                          THEN 'Aucune commande trouvée'
+                                          ELSE 'Aucune commande trouvée pour l''ID ' || p_id_commande
+                                     END,
                         'code'    VALUE TO_CHAR(-20001),
                         'meta'    VALUE JSON_OBJECT(
                             'timestamp' VALUE TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS')
@@ -349,6 +290,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             RETURN l_reponse;
 
         WHEN OTHERS THEN
+            ROLLBACK;
             l_error_mess := SQLERRM;
             l_error_code := SQLCODE;
             logger.log_error('>>>ERREUR de type OTHERS', l_scope, NULL, l_params);
@@ -368,32 +310,6 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             RETURN l_reponse;
     END get_commande;
 
-    /**
-     * Description   Fonction pour mettre à jour une commande existante
-     *
-     * @version      2.2.0               Validation prix/date, append_param et gestion FK utilisateur (404)
-     *
-     * @example      l_reponse := COMMANDE_tapi.upd_commande(1, 120.00, NULL, 'LIVRÉE', NULL, NULL, 'N');
-     *
-     * @issue        n/a
-     *
-     * @author       Dragomir Georgiev
-     * @created      2026-11-05
-     * @param        p_id_commande             Clé primaire de la commande à modifier
-     * @param        p_prix_total              Nouveau montant (optionnel, doit être > 0 si fourni)
-     * @param        p_date_livraison          Nouvelle date de livraison (optionnel, doit être >= date_création)
-     * @param        p_status                  Nouveau statut (optionnel)
-     * @param        p_utilisateur_id_user     Nouveau propriétaire (optionnel)
-     * @param        p_date_création           Nouvelle date de création (optionnel)
-     * @param        p_test                    Paramètre de test ('O' pour ne pas sauvegarder, 'N' pour commit)
-     * @return       l_reponse                 Objet JSON confirmant la modification effectuée
-     * @exception    ex_id_is_null             Si p_id_commande est null, code d'erreur -1 (400 Bad Request)
-     * @exception    ex_id_inexistant          Si aucun enregistrement ne correspond à l'ID, code d'erreur -2 (404 Not Found)
-     * @exception    ex_prix_invalide          Si le prix total <= 0, code d'erreur -20010 (400 Bad Request)
-     * @exception    ex_date_invalide          Si date_livraison < date_création, code d'erreur -20011 (400 Bad Request)
-     * @exception    ex_utilisateur_inexistant Si p_utilisateur_id_user n'existe pas, code d'erreur -2291 (404 Not Found)
-     * @exception    OTHERS                    Exception non traitée, retournée en objet JSON avec code système (500)
-     */
     FUNCTION upd_commande (
         p_id_commande         IN commande.id_commande%TYPE,
         p_prix_total          IN commande.prix_total%TYPE DEFAULT NULL,
@@ -604,25 +520,6 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             RETURN l_reponse;
     END upd_commande;
 
-    /**
-     * Description   Fonction pour effacer une commande de la table COMMANDE
-     *
-     * @version      2.2.0               Ajout append_param et gestion conflit 409 si lignes liées (ORA-02292)
-     *
-     * @example      l_reponse := COMMANDE_tapi.del_commande(1, 'N');
-     *
-     * @issue        n/a
-     *
-     * @author       Dragomir Georgiev
-     * @created      2026-11-05
-     * @param        p_id_commande           Clé primaire de la commande à supprimer
-     * @param        p_test                  Paramètre de test ('O' pour ne pas sauvegarder, 'N' pour commit)
-     * @return       l_reponse               Objet JSON confirmant l'effacement de la commande
-     * @exception    ex_id_is_null           Si p_id_commande est null, code d'erreur -1 (400 Bad Request)
-     * @exception    ex_id_inexistant        Si l'enregistrement n'existe pas, code d'erreur -2 (404 Not Found)
-     * @exception    ex_commande_avec_lignes Si la commande possède des lignes dans produit_commande, code -2292 (409 Conflict)
-     * @exception    OTHERS                  Exception non traitée, retournée en objet JSON avec code système (500)
-     */
     FUNCTION del_commande (
         p_id_commande IN commande.id_commande%TYPE,
         p_test        IN VARCHAR2 DEFAULT 'N'
@@ -754,3 +651,5 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
 END COMMANDE_tapi;
 /
 SHOW ERRORS;
+
+EXIT;
