@@ -16,7 +16,7 @@ import {
   deleteProduit,
 } from "../models/sbdd_produits.mjs";
 
-// Le code HTTP vient du document JSON:API retourne par produits_tapi :
+// Le code HTTP vient du document JSON:API retourne par sbdd.produits_tapi :
 // meta.statusCode en cas de succes, errors[0].status sinon.
 function codeHttp(doc) {
   if (doc?.meta?.statusCode)
@@ -64,7 +64,7 @@ function entierQuery(valeur, nom, defaut, min) {
 export async function lireProduits(req, res) {
   const id = req.params.id === undefined ? undefined : idValide(req.params.id);
   const debut = entierQuery(req.query.debut, "debut", 0, 0);
-  const taille = entierQuery(req.query.taille, "taille", 4, 1);
+  const taille = entierQuery(req.query.taille, "taille", 25, 1);
   repondre(res, await getProduits(id, debut, taille));
 }
 

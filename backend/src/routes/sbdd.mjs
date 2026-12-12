@@ -18,5 +18,7 @@ import { Router } from "express";
 const router = Router();
 
 // Entites de l'equipe : une ligne import + une ligne router.use() chacune
+import produitsRouter from "./sbdd_produits.mjs";
+router.use("/produits", produitsRouter);   // -> /api/sbdd/produits
 
 export default router;

@@ -25,7 +25,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
             p_prix                   => 19.99,
             p_qte_dispo              => 10,
             p_description            => 'Produit de test',
-            p_catégorie_id_catégorie => creer_categorie_test,
+            p_categorie_id_categorie => creer_categorie_test,
             p_nom                    => p_nom,
             p_test                   => g_mode_test
         );
@@ -53,7 +53,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
             p_prix                   => 19.99,
             p_qte_dispo              => 10,
             p_description            => 'Gâteau au chocolat noir',
-            p_catégorie_id_catégorie => l_id_categorie,
+            p_categorie_id_categorie => l_id_categorie,
             p_nom                    => 'Gâteau test insert',
             p_test                   => g_mode_test
         );
@@ -81,7 +81,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
         -- Act
         l_reponse := produits_tapi.ins_produit(
             p_prix                   => NULL,
-            p_catégorie_id_catégorie => creer_categorie_test,
+            p_categorie_id_categorie => creer_categorie_test,
             p_nom                    => 'Produit sans prix',
             p_test                   => g_mode_test
         );
@@ -100,7 +100,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
         -- Act
         l_reponse := produits_tapi.ins_produit(
             p_prix                   => -1,
-            p_catégorie_id_catégorie => creer_categorie_test,
+            p_categorie_id_categorie => creer_categorie_test,
             p_nom                    => 'Produit prix négatif',
             p_test                   => g_mode_test
         );
@@ -118,7 +118,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
         -- Act
         l_reponse := produits_tapi.ins_produit(
             p_prix                   => 19.99,
-            p_catégorie_id_catégorie => NULL,
+            p_categorie_id_categorie => NULL,
             p_nom                    => 'Produit sans catégorie',
             p_test                   => g_mode_test
         );
@@ -138,7 +138,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
             p_prix                   => 19.99,
             p_qte_dispo              => 10,
             p_description            => 'Produit sans nom',
-            p_catégorie_id_catégorie => creer_categorie_test,
+            p_categorie_id_categorie => creer_categorie_test,
             p_nom                    => NULL,
             p_test                   => g_mode_test
         );
@@ -156,7 +156,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
         -- Act
         l_reponse := produits_tapi.ins_produit(
             p_prix                   => NULL,
-            p_catégorie_id_catégorie => NULL,
+            p_categorie_id_categorie => NULL,
             p_nom                    => NULL,
             p_test                   => g_mode_test
         );
@@ -177,7 +177,7 @@ CREATE OR REPLACE PACKAGE BODY test_produits_tapi IS
             p_prix                   => 19.99,
             p_qte_dispo              => 10,
             p_description            => 'Produit catégorie invalide',
-            p_catégorie_id_catégorie => -99999,
+            p_categorie_id_categorie => -99999,
             p_nom                    => 'Produit FK invalide',
             p_test                   => g_mode_test
         );
